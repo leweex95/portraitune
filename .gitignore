@@ -35,6 +35,8 @@ temp/
 *.log
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.sqlite3-*
 *.db
 *.db-wal
 *.db-shm
@@ -53,3 +55,33 @@ temp/
 .vscode/
 .DS_Store
 Thumbs.db
+# Local Python tooling
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Private runtime data and credentials
+.env
+.env.*
+!.env.example
+private-data/
+data/
+artifacts/
+outputs/
+runs/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.gif
+*.tiff
+
+# Generated knowledge graph
+graphify-out/

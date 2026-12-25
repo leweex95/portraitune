@@ -24,11 +24,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Governance validation
-        run: python scripts/check_repository.py
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
 
-      - name: Governance regression tests
-        run: python -m unittest discover -s tests -v
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - name: Governance validation
+        run: uv run python scripts/check_repository.py
+
+      - name: Behavioral and governance tests
+        run: uv run python -m unittest discover -s tests -v
 
       - name: PR complexity report
         if: github.event_name == 'pull_request'
@@ -36,4 +43,4 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           MERGE_BASE=$(git merge-base "$BASE" HEAD)
-          python scripts/check_repository.py --base "$MERGE_BASE" >> "$GITHUB_STEP_SUMMARY"
+          uv run python scripts/check_repository.py --base "$MERGE_BASE" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "CapabilityStatus": {
+      "enum": [
+        "documented",
+        "fixture-verified",
+        "live-verified",
+        "unsupported",
+        "unverified"
+      ],
+      "title": "CapabilityStatus",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "minLength": 1,
+      "title": "Capability",
+      "type": "string"
+    },
+    "evidence_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence Url"
+    },
+    "model_scope": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Scope"
+    },
+    "provider": {
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/CapabilityStatus"
+    }
+  },
+  "required": [
+    "provider",
+    "capability",
+    "status"
+  ],
+  "title": "ProviderCapabilityContract",
+  "type": "object"
+}

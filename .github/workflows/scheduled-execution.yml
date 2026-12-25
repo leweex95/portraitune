@@ -1,0 +1,75 @@
+name: Scheduled private execution
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portraitune-private-scheduled-execution
+  cancel-in-progress: false
+
+jobs:
+  execute:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 180
+    env:
+      PORTRAITUNE_DATA_DIR: ${{ vars.PORTRAITUNE_DATA_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Validate runner toolchain
+        shell: pwsh
+        run: |
+          python --version
+          uv --version
+          uv sync --frozen
+          uv run portraitune config validate
+      - name: Confirm scheduled execution is explicitly enabled
+        if: vars.PORTRAITUNE_SCHEDULED_EXECUTION_ENABLED != '1'
+        shell: pwsh
+        run: Write-Output "Scheduled execution is disabled; no provider request was made."
+      - name: Validate private inputs
+        if: vars.PORTRAITUNE_SCHEDULED_EXECUTION_ENABLED == '1'
+        shell: pwsh
+        env:
+          PORTRAITUNE_DATA_DIR: ${{ vars.PORTRAITUNE_DATA_DIR }}
+          PORTRAITUNE_SCHEDULED_REQUEST: ${{ vars.PORTRAITUNE_SCHEDULED_REQUEST }}
+        run: |
+          if (-not $env:PORTRAITUNE_DATA_DIR -or -not (Test-Path $env:PORTRAITUNE_DATA_DIR -PathType Container)) {
+            throw "Private Portraitune data root is missing."
+          }
+          if (-not $env:PORTRAITUNE_SCHEDULED_REQUEST -or -not (Test-Path $env:PORTRAITUNE_SCHEDULED_REQUEST -PathType Leaf)) {
+            throw "Private execution request file is missing."
+          }
+          $root = (Resolve-Path $env:PORTRAITUNE_DATA_DIR).Path
+          $request = (Resolve-Path $env:PORTRAITUNE_SCHEDULED_REQUEST).Path
+          $relative = [System.IO.Path]::GetRelativePath($root, $request)
+          if ($relative.StartsWith("..") -or [System.IO.Path]::IsPathRooted($relative)) {
+            throw "Execution request must be inside the private data root."
+          }
+      - name: Run private request
+        if: vars.PORTRAITUNE_SCHEDULED_EXECUTION_ENABLED == '1'
+        shell: pwsh
+        env:
+          PORTRAITUNE_DATA_DIR: ${{ vars.PORTRAITUNE_DATA_DIR }}
+          PORTRAITUNE_ALLOW_PAID_INFERENCE: ${{ secrets.PORTRAITUNE_ALLOW_PAID_INFERENCE }}
+          PORTRAITUNE_MAX_SPEND_USD: ${{ vars.PORTRAITUNE_MAX_SPEND_USD }}
+          PORTRAITUNE_REQUEST_COST_RESERVE_USD: ${{ vars.PORTRAITUNE_REQUEST_COST_RESERVE_USD }}
+          PORTRAITUNE_MAX_INFERENCES: ${{ vars.PORTRAITUNE_MAX_INFERENCES }}
+          PORTRAITUNE_MAX_GENERATIONS: ${{ vars.PORTRAITUNE_MAX_GENERATIONS }}
+          PORTRAITUNE_SCHEDULED_REQUEST: ${{ vars.PORTRAITUNE_SCHEDULED_REQUEST }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run portraitune execute --request-file "$env:PORTRAITUNE_SCHEDULED_REQUEST"
