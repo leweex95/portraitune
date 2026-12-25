@@ -5,10 +5,13 @@ import json
 import sys
 from pathlib import Path
 
-from .artifacts import ArtifactStore
 from .config import ensure_private_root, load_settings
-from .database import Database
-from .engine import ExecutionEngine, ExecutionRequest
+from .engine import (
+    ExecutionEngine,
+    ExecutionFailure,
+    ExecutionRequest,
+    PaidInferenceBlocked,
+)
 from .execution_store import ExecutionStore
 from .providers import capabilities_for
 
@@ -83,15 +86,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Expired derived artifacts: {removed}")
             return 0
     except Exception as exc:
-        code = getattr(exc, "code", None)
-        if code:
-            print(f"portraitune: operation blocked ({code})", file=sys.stderr)
-        elif type(exc).__name__ == "PaidInferenceBlocked":
-            print("portraitune: paid inference is disabled or lacks configured limits", file=sys.stderr)
-        elif type(exc).__name__ == "ExecutionFailure":
+        if isinstance(exc, ExecutionFailure):
             print(f"portraitune: execution stopped ({exc.code})", file=sys.stderr)
+        elif isinstance(exc, PaidInferenceBlocked):
+            print("portraitune: paid inference is disabled or lacks configured limits", file=sys.stderr)
         else:
-            print(f"portraitune: {type(exc).__name__}: {exc}", file=sys.stderr)
+            code = getattr(exc, "code", None)
+            if code:
+                print(f"portraitune: operation blocked ({code})", file=sys.stderr)
+            else:
+                print(f"portraitune: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     return 2
 

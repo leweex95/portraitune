@@ -112,6 +112,10 @@ class ExecutionEngine:
                     if outcome == "skip":
                         continue
                     if outcome == "cached":
+                        if cached is None:
+                            self.store.invalidate_cached_task(task["task_id"])
+                            failure = "cache_integrity"
+                            break
                         try:
                             self.artifacts.read(cached["output_artifact_id"])
                         except (OSError, ValueError):

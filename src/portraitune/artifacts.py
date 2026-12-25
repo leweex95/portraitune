@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .database import Database
-from .images import MAX_IMAGE_BYTES, ImageValidationError, inspect_image
+from .images import MAX_IMAGE_BYTES, inspect_image
 
 
 @dataclass(frozen=True)

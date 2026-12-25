@@ -34,7 +34,7 @@ jobs:
         run: |
           python --version
           uv --version
-          uv sync --frozen
+          uv sync --frozen --no-dev
           uv run portraitune config validate
       - name: Confirm scheduled execution is explicitly enabled
         if: vars.PORTRAITUNE_SCHEDULED_EXECUTION_ENABLED != '1'

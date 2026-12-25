@@ -7,8 +7,11 @@ Security and privacy > authorized scope and cost > correctness > architectural i
 - Governance runtime: Python 3.12.
 - Governance: `python scripts/check_repository.py`
 - CI: `.github/workflows/ci.yml`
-- Install/sync: `uv sync --frozen`
-- Tests: `uv run python -m unittest discover -s tests -v`
+- Developer install/sync: `uv sync --frozen --all-groups`
+- Runtime install/sync: `uv sync --frozen --no-dev`
+- Tests: `uv run pytest -q`
+- Lint: `uv run ruff check .`
+- Type check: `uv run pyright`
 - CLI: `uv run portraitune --help`
 - Schemas: `uv run python scripts/export_schemas.py`
 - Product data stays outside the checkout in `%LOCALAPPDATA%/Portraitune` (or `~/.local/share/portraitune`); override with `PORTRAITUNE_DATA_DIR`.
@@ -16,11 +19,18 @@ Security and privacy > authorized scope and cost > correctness > architectural i
 - Update this section whenever setup, test, lint or build commands change.
 
 ## Code navigation
-- Use Graphify for architectural, dependency and impact-analysis queries.
+- Graphify is the only project-mandated agentic skill. Check that the harness
+  provides the skill and `graphify --version` is available; do not assume or
+  install optional skills. If unavailable, use targeted source searches.
 - Prefer scoped graph queries over exhaustive repository scans.
-- Refresh stale graphs incrementally; verify findings against relevant source files.
+- Refresh the local graph incrementally with `graphify update .`; verify findings
+  against relevant source files.
+- `graphify hook install` enables local post-change graph updates;
+  `graphify hook status` checks installation. Hooks and graph output are local,
+  optional developer tooling, not product runtime or CI requirements.
 - Never load full graphs/reports unnecessarily or commit generated graph artifacts.
-- Fall back to targeted source searches when Graphify is unavailable.
+- `.graphifyignore` and `.gitignore` exclude private prompts, credentials, photos,
+  runtime state and generated graph artifacts from scans and version control.
 
 ## Architecture and context
 - Read `docs/ARCHITECTURE.md` before implementation.
@@ -33,6 +43,10 @@ Security and privacy > authorized scope and cost > correctness > architectural i
 ## Source organization
 - Organize by cohesive business domain and canonical dependency boundaries; extend existing modules and search for equivalent functionality first.
 - Keep one implementation per responsibility; avoid generic dumping grounds, speculative/empty packages, and artificial fragmentation.
+- Source domains are enforced by `scripts/check_repository.py`: package root for
+  single-file runtime components, `contracts/` for versioned contracts, and
+  `providers/` for adapters. The same check enforces dependency direction and
+  rejects circular imports.
 - Never commit one-time debugging/migration scripts; keep temporary diagnostics outside the repo and remove superseded code/instrumentation.
 
 ## Security and privacy

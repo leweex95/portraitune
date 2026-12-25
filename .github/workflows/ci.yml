@@ -29,13 +29,19 @@ jobs:
           enable-cache: true
 
       - name: Install locked dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --all-groups
 
       - name: Governance validation
         run: uv run python scripts/check_repository.py
 
-      - name: Behavioral and governance tests
-        run: uv run python -m unittest discover -s tests -v
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Pyright
+        run: uv run pyright
+
+      - name: Behavioral tests
+        run: uv run pytest -q
 
       - name: PR complexity report
         if: github.event_name == 'pull_request'

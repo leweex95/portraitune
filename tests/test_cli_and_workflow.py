@@ -49,12 +49,15 @@ class CliAndWorkflowTests(unittest.TestCase):
         self.assertIn("PORTRAITUNE_SCHEDULED_EXECUTION_ENABLED", workflow)
         self.assertIn("PORTRAITUNE_ALLOW_PAID_INFERENCE", workflow)
         self.assertIn("uv run portraitune config validate", workflow)
+        self.assertIn("uv sync --frozen --no-dev", workflow)
         self.assertNotIn("upload-artifact", workflow)
 
-    def test_ci_installs_locked_dependencies_and_runs_behavioral_tests(self):
+    def test_ci_runs_governance_lint_types_and_behavioral_tests(self):
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
-        self.assertIn("uv sync --frozen", workflow)
-        self.assertIn("python -m unittest discover -s tests -v", workflow)
+        self.assertIn("uv sync --frozen --all-groups", workflow)
+        self.assertIn("uv run ruff check .", workflow)
+        self.assertIn("uv run pyright", workflow)
+        self.assertIn("uv run pytest -q", workflow)
 
 
 if __name__ == "__main__":

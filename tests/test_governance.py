@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from scripts.check_repository import (
+    REQUIRED_IGNORE_PATTERNS,
     REQUIRED,
     inspect_repository,
     report_complexity,
@@ -23,7 +24,11 @@ class GovernanceTests(unittest.TestCase):
         self.git("config", "user.name", "Governance Test")
 
         for name in REQUIRED:
-            self.write(name, "# Test\n")
+            if name in REQUIRED_IGNORE_PATTERNS:
+                content = "\n".join(sorted(REQUIRED_IGNORE_PATTERNS[name])) + "\n"
+            else:
+                content = "# Test\n"
+            self.write(name, content)
 
     def git(self, *args):
         return subprocess.check_output(
@@ -35,7 +40,7 @@ class GovernanceTests(unittest.TestCase):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-        self.git("add", "--", name)
+        self.git("add", "-f", "--", name)
 
     def inspect(self):
         return inspect_repository(self.root)
@@ -83,23 +88,37 @@ class GovernanceTests(unittest.TestCase):
         self.assertTrue(any("Invalid UTF-8" in e for e in errors))
 
     def test_function_warning(self):
-        self.write("src/example.py", "def example():\n" + "    pass\n" * 61)
+        self.write("src/portraitune/__init__.py", "")
+        self.write("src/portraitune/example.py", "def example():\n" + "    pass\n" * 61)
         errors, warnings, _ = self.inspect()
         self.assertEqual(errors, [])
         self.assertTrue(any("Long function" in w for w in warnings))
 
     def test_source_warning(self):
-        self.write("src/example.py", "# comment\n" * 401)
+        self.write("src/portraitune/__init__.py", "")
+        self.write("src/portraitune/example.py", "# comment\n" * 401)
         errors, warnings, _ = self.inspect()
         self.assertEqual(errors, [])
         self.assertTrue(any("Long source" in w for w in warnings))
 
-    def test_prompt_budget_separation(self):
+    def test_private_prompt_directory_is_prohibited(self):
         self.write("prompts/p01.md", "line\n" * 501)
-        errors, warnings, docs = self.inspect()
-        self.assertEqual(errors, [])
-        self.assertEqual(docs, 3)
-        self.assertTrue(any("Long prompt" in w for w in warnings))
+        errors, _, _ = self.inspect()
+        self.assertTrue(any("Prohibited artifact" in error for error in errors))
+
+    def test_private_credential_filename_is_prohibited(self):
+        self.write("config/provider_api_key.json", "{}")
+        errors, _, _ = self.inspect()
+        self.assertTrue(
+            any("Prohibited sensitive filename" in error for error in errors)
+        )
+
+    def test_missing_graphify_privacy_exclusion_is_an_error(self):
+        self.write(".graphifyignore", "private-data/\n")
+        errors, _, _ = self.inspect()
+        self.assertTrue(
+            any("missing privacy exclusion" in error for error in errors)
+        )
 
     def test_complexity_report(self):
         self.git("commit", "-qm", "Initial")

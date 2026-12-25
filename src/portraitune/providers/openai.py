@@ -100,12 +100,19 @@ def _response_text(response: dict[str, Any]) -> str:
         return direct
     output = response.get("output")
     if isinstance(output, list):
-        texts = [
-            part.get("text") for item in output if isinstance(item, dict)
-            for part in item.get("content", [])
-            if isinstance(part, dict) and part.get("type") == "output_text"
-            and isinstance(part.get("text"), str)
-        ]
+        texts = []
+        for item in output:
+            if not isinstance(item, dict):
+                continue
+            content = item.get("content")
+            if not isinstance(content, list):
+                continue
+            for part in content:
+                if not isinstance(part, dict) or part.get("type") != "output_text":
+                    continue
+                text = part.get("text")
+                if isinstance(text, str):
+                    texts.append(text)
         if texts and "".join(texts).strip():
             return "".join(texts)
     raise MalformedResponse("openai")

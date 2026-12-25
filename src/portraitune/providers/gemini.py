@@ -8,7 +8,7 @@ import httpx
 
 from ..config import Settings
 from ..images import ImageValidationError, inspect_image
-from .base import ProviderResult, UnsupportedCapability
+from .base import ProviderResult
 from .http import MalformedResponse, ProviderError, post
 
 
@@ -94,13 +94,19 @@ def _output_text(response: dict[str, Any]) -> str:
         return text
     steps = response.get("steps")
     if isinstance(steps, list):
-        texts = [
-            item.get("text") for step in steps if isinstance(step, dict)
-            and step.get("type") == "model_output"
-            for item in step.get("content", [])
-            if isinstance(item, dict) and item.get("type") == "text"
-            and isinstance(item.get("text"), str)
-        ]
+        texts = []
+        for step in steps:
+            if not isinstance(step, dict) or step.get("type") != "model_output":
+                continue
+            content = step.get("content")
+            if not isinstance(content, list):
+                continue
+            for item in content:
+                if not isinstance(item, dict) or item.get("type") != "text":
+                    continue
+                text = item.get("text")
+                if isinstance(text, str):
+                    texts.append(text)
         if texts and "".join(texts).strip():
             return "".join(texts)
     raise MalformedResponse("gemini")

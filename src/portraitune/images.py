@@ -95,7 +95,6 @@ def _sanitize_jpeg(data: bytes) -> tuple[bytes, bool]:
         end = position + size
         if size < 2 or end > len(data):
             raise ImageValidationError("invalid JPEG segment length")
-        payload = data[position + 2:end]
         is_metadata = marker == 0xE1
         if is_metadata:
             removed = True
