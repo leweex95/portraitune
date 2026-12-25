@@ -41,6 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     resume = execution_commands.add_parser("resume")
     resume.add_argument("execution_id")
     commands.add_parser("cleanup", help="expire derived artifacts per retention policy")
+    serve = commands.add_parser("serve", help="serve the loopback-only local application API")
+    serve.add_argument("--port", type=int, default=8765)
     return parser
 
 
@@ -59,6 +61,11 @@ def main(argv: list[str] | None = None) -> int:
             _print_capabilities()
             return 0
         engine = ExecutionEngine(settings)
+        if args.command == "serve":
+            from .local_api import serve_local
+
+            serve_local(engine, args.port)
+            return 0
         if args.command == "ingest":
             records = engine.artifacts.ingest(args.photos)
             print(json.dumps([

@@ -1,5 +1,8 @@
 """Versioned contracts owned by the core repository."""
 
-from .v1 import CONTRACTS
+from .optimization import OPTIMIZATION_CONTRACTS
+from .v1 import CONTRACTS as _BASE_CONTRACTS
+
+CONTRACTS = {**_BASE_CONTRACTS, **OPTIMIZATION_CONTRACTS}
 
 __all__ = ["CONTRACTS"]

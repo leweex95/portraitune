@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "EnhancementPlanItem": {
+      "additionalProperties": false,
+      "properties": {
+        "adjustments": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Adjustments",
+          "type": "object"
+        },
+        "generation_scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "localized_cleanup",
+                "lighting"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Scope"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instructions"
+        },
+        "method": {
+          "enum": [
+            "retain",
+            "deterministic",
+            "generative"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "rationale": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "risk_flags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Risk Flags",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photo_id",
+        "priority",
+        "method",
+        "rationale"
+      ],
+      "title": "EnhancementPlanItem",
+      "type": "object"
+    },
+    "PhotoAssessmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "authenticity": {
+          "enum": [
+            "credible",
+            "misleading",
+            "uncertain"
+          ],
+          "title": "Authenticity",
+          "type": "string"
+        },
+        "background": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Background",
+          "type": "string"
+        },
+        "clothing": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Clothing",
+          "type": "string"
+        },
+        "composition": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Composition",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "expression": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        },
+        "face_count": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Face Count",
+          "type": "integer"
+        },
+        "lighting": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Lighting",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "profile_suitability": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Profile Suitability",
+          "type": "number"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photo_id",
+        "composition",
+        "lighting",
+        "expression",
+        "clothing",
+        "background",
+        "authenticity",
+        "profile_suitability",
+        "face_count",
+        "confidence"
+      ],
+      "title": "PhotoAssessmentItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_id": {
+      "minLength": 1,
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "assessment": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PhotoAssessmentItem"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "byte_length": {
+      "minimum": 1,
+      "title": "Byte Length",
+      "type": "integer"
+    },
+    "created_at": {
+      "minLength": 1,
+      "title": "Created At",
+      "type": "string"
+    },
+    "media_type": {
+      "enum": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ],
+      "title": "Media Type",
+      "type": "string"
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EnhancementPlanItem"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "sha256",
+    "media_type",
+    "byte_length",
+    "created_at"
+  ],
+  "title": "PhotoContract",
+  "type": "object"
+}

@@ -20,6 +20,8 @@ class Settings(BaseModel):
     timeout_seconds: float = 120
     max_retries: int = 2
     retention_days: int = 90
+    identity_threshold: float = 0.363
+    evaluation_confidence_threshold: float = 0.8
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     input_usd_per_million_tokens: Decimal | None = None
@@ -37,6 +39,20 @@ class Settings(BaseModel):
     def nonnegative_rate(cls, value: Decimal | None) -> Decimal | None:
         if value is not None and value < 0:
             raise ValueError("token rates must be nonnegative")
+        return value
+
+    @field_validator("identity_threshold")
+    @classmethod
+    def valid_identity_threshold(cls, value: float) -> float:
+        if not 0 <= value <= 1:
+            raise ValueError("identity threshold must be between zero and one")
+        return value
+
+    @field_validator("evaluation_confidence_threshold")
+    @classmethod
+    def valid_evaluation_threshold(cls, value: float) -> float:
+        if not 0 <= value <= 1:
+            raise ValueError("evaluation confidence threshold must be between zero and one")
         return value
 
 
@@ -70,6 +86,10 @@ def load_settings() -> Settings:
         "timeout_seconds": float(os.getenv("PORTRAITUNE_TIMEOUT_SECONDS", "120")),
         "max_retries": int(os.getenv("PORTRAITUNE_MAX_RETRIES", "2")),
         "retention_days": int(os.getenv("PORTRAITUNE_RETENTION_DAYS", "90")),
+        "identity_threshold": float(os.getenv("PORTRAITUNE_IDENTITY_THRESHOLD", "0.363")),
+        "evaluation_confidence_threshold": float(
+            os.getenv("PORTRAITUNE_EVALUATION_CONFIDENCE_THRESHOLD", "0.8")
+        ),
         "openai_api_key": os.getenv("OPENAI_API_KEY") or None,
         "gemini_api_key": os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or None,
         "input_usd_per_million_tokens": _decimal_env("PORTRAITUNE_INPUT_USD_PER_MILLION_TOKENS"),

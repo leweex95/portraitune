@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Artifact Ids",
+      "type": "array"
+    },
+    "evaluator_model": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Evaluator Model",
+      "type": "string"
+    },
+    "evaluator_provider": {
+      "enum": [
+        "openai",
+        "gemini"
+      ],
+      "title": "Evaluator Provider",
+      "type": "string"
+    },
+    "model": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Model",
+      "type": "string"
+    },
+    "provider": {
+      "enum": [
+        "openai",
+        "gemini"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "variants_per_photo": {
+      "default": 1,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Variants Per Photo",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "artifact_ids",
+    "provider",
+    "model",
+    "evaluator_provider",
+    "evaluator_model"
+  ],
+  "title": "OptimizationRequestContract",
+  "type": "object"
+}

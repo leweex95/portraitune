@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "OptimizationStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "minLength": 1,
+          "title": "Created At",
+          "type": "string"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "progress": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Progress",
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "assessment",
+            "planning",
+            "deterministic_edit",
+            "generative_edit",
+            "identity_validation",
+            "quality_validation",
+            "blind_comparison",
+            "selection",
+            "completed",
+            "rejected",
+            "manual_review",
+            "failed",
+            "interrupted"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "updated_at": {
+          "minLength": 1,
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "state",
+        "progress",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "OptimizationStatus",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "runs": {
+      "items": {
+        "$ref": "#/$defs/OptimizationStatus"
+      },
+      "maxItems": 100,
+      "title": "Runs",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "runs"
+  ],
+  "title": "OptimizationListContract",
+  "type": "object"
+}

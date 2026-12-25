@@ -10,8 +10,11 @@ See docs/ARCHITECTURE.md for repository boundaries.
 Python 3.12+ and uv are required.
 
 ```powershell
-uv sync --frozen
-uv run python -m unittest discover -s tests -v
+uv sync --frozen --all-groups
+uv run pytest -q
+uv run ruff check .
+uv run pyright
+uv run python scripts/check_repository.py
 uv run portraitune --help
 ```
 

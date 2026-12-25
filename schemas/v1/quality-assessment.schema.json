@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "QualityAssessmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_severity": {
+          "enum": [
+            "none",
+            "minor",
+            "major",
+            "uncertain"
+          ],
+          "title": "Artifact Severity",
+          "type": "string"
+        },
+        "authenticity": {
+          "enum": [
+            "credible",
+            "misleading",
+            "uncertain"
+          ],
+          "title": "Authenticity",
+          "type": "string"
+        },
+        "concerns": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Concerns",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "improvement_score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Improvement Score",
+          "type": "number"
+        },
+        "instruction_adherence": {
+          "enum": [
+            "pass",
+            "partial",
+            "fail",
+            "uncertain"
+          ],
+          "title": "Instruction Adherence",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "realism": {
+          "enum": [
+            "realistic",
+            "uncertain",
+            "unrealistic"
+          ],
+          "title": "Realism",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "unauthorized_modifications": {
+          "items": {
+            "enum": [
+              "identity",
+              "face",
+              "age",
+              "body",
+              "clothing",
+              "achievement",
+              "lifestyle",
+              "background",
+              "other"
+            ],
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Unauthorized Modifications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "photo_id",
+        "realism",
+        "artifact_severity",
+        "instruction_adherence",
+        "authenticity",
+        "improvement_score",
+        "confidence"
+      ],
+      "title": "QualityAssessmentItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assessments": {
+      "items": {
+        "$ref": "#/$defs/QualityAssessmentItem"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Assessments",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "assessments"
+  ],
+  "title": "QualityAssessmentResponse",
+  "type": "object"
+}

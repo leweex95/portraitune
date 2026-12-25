@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "PhotoAssessmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "authenticity": {
+          "enum": [
+            "credible",
+            "misleading",
+            "uncertain"
+          ],
+          "title": "Authenticity",
+          "type": "string"
+        },
+        "background": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Background",
+          "type": "string"
+        },
+        "clothing": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Clothing",
+          "type": "string"
+        },
+        "composition": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Composition",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "expression": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        },
+        "face_count": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Face Count",
+          "type": "integer"
+        },
+        "lighting": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Lighting",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "profile_suitability": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Profile Suitability",
+          "type": "number"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photo_id",
+        "composition",
+        "lighting",
+        "expression",
+        "clothing",
+        "background",
+        "authenticity",
+        "profile_suitability",
+        "face_count",
+        "confidence"
+      ],
+      "title": "PhotoAssessmentItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assessments": {
+      "items": {
+        "$ref": "#/$defs/PhotoAssessmentItem"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Assessments",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "assessments"
+  ],
+  "title": "PhotoAssessmentResponse",
+  "type": "object"
+}

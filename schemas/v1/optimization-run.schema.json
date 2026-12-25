@@ -1,0 +1,790 @@
+{
+  "$defs": {
+    "BlindComparisonItem": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "pair_id": {
+          "maxLength": 80,
+          "minLength": 8,
+          "title": "Pair Id",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "winner": {
+          "enum": [
+            "left",
+            "right",
+            "tie",
+            "uncertain"
+          ],
+          "title": "Winner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pair_id",
+        "winner",
+        "confidence",
+        "rationale"
+      ],
+      "title": "BlindComparisonItem",
+      "type": "object"
+    },
+    "CandidateContract": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "minLength": 1,
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "blind_comparison": {
+          "$ref": "#/$defs/BlindComparisonItem"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/IdentityAssessmentItem"
+        },
+        "local_identity": {
+          "$ref": "#/$defs/LocalIdentityEvidenceContract"
+        },
+        "method": {
+          "enum": [
+            "deterministic",
+            "generative"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/CandidateProvenanceContract"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityAssessmentItem"
+        },
+        "recommended": {
+          "title": "Recommended",
+          "type": "boolean"
+        },
+        "rejection_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rejection Reasons",
+          "type": "array"
+        },
+        "review_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Note"
+        },
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_artifact_id": {
+          "minLength": 1,
+          "title": "Source Artifact Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending_review",
+            "accepted",
+            "rejected",
+            "manual_review"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "variant": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Variant",
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "run_id",
+        "source_artifact_id",
+        "artifact_id",
+        "variant",
+        "method",
+        "status",
+        "recommended",
+        "identity",
+        "local_identity",
+        "quality",
+        "blind_comparison",
+        "provenance"
+      ],
+      "title": "CandidateContract",
+      "type": "object"
+    },
+    "CandidateProvenanceContract": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "unavailable",
+            "not_applicable"
+          ],
+          "title": "Cost Status",
+          "type": "string"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "execution_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Execution Ids",
+          "type": "array"
+        },
+        "finished_at": {
+          "minLength": 1,
+          "title": "Finished At",
+          "type": "string"
+        },
+        "input_artifact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Input Artifact Ids",
+          "type": "array"
+        },
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "deterministic",
+            "generative"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "parameters_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Parameters Sha256",
+          "type": "string"
+        },
+        "prompt_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1,
+          "title": "Prompt Versions",
+          "type": "object"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "requested_model": {
+          "minLength": 1,
+          "title": "Requested Model",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "served_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Served Model"
+        },
+        "started_at": {
+          "minLength": 1,
+          "title": "Started At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "input_artifact_ids",
+        "input_sha256",
+        "prompt_versions",
+        "provider",
+        "requested_model",
+        "parameters_sha256",
+        "started_at",
+        "finished_at",
+        "cost_status"
+      ],
+      "title": "CandidateProvenanceContract",
+      "type": "object"
+    },
+    "IdentityAssessmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "apparent_age_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Apparent Age Preserved",
+          "type": "string"
+        },
+        "body_proportions_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Body Proportions Preserved",
+          "type": "string"
+        },
+        "concerns": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Concerns",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "face_structure_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Face Structure Preserved",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "recognizable_features_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Recognizable Features Preserved",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "same_person",
+            "different_person",
+            "uncertain"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photo_id",
+        "verdict",
+        "face_structure_preserved",
+        "recognizable_features_preserved",
+        "body_proportions_preserved",
+        "apparent_age_preserved",
+        "confidence"
+      ],
+      "title": "IdentityAssessmentItem",
+      "type": "object"
+    },
+    "LocalIdentityEvidenceContract": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_face_count": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Face Count"
+        },
+        "original_face_count": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Face Count"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "similarity": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Similarity"
+        },
+        "status": {
+          "enum": [
+            "match",
+            "drift",
+            "model_unavailable",
+            "no_face",
+            "multiple_faces",
+            "unreliable",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "threshold": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Threshold",
+          "type": "number"
+        },
+        "threshold_status": {
+          "default": "provisional",
+          "enum": [
+            "provisional",
+            "calibrated"
+          ],
+          "title": "Threshold Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "threshold"
+      ],
+      "title": "LocalIdentityEvidenceContract",
+      "type": "object"
+    },
+    "OptimizationRequestContract": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Artifact Ids",
+          "type": "array"
+        },
+        "evaluator_model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Evaluator Model",
+          "type": "string"
+        },
+        "evaluator_provider": {
+          "enum": [
+            "openai",
+            "gemini"
+          ],
+          "title": "Evaluator Provider",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "openai",
+            "gemini"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "variants_per_photo": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Variants Per Photo",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "artifact_ids",
+        "provider",
+        "model",
+        "evaluator_provider",
+        "evaluator_model"
+      ],
+      "title": "OptimizationRequestContract",
+      "type": "object"
+    },
+    "PortfolioItemContract": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "minLength": 1,
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Id"
+        },
+        "is_original": {
+          "title": "Is Original",
+          "type": "boolean"
+        },
+        "position": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "selected": {
+          "default": true,
+          "title": "Selected",
+          "type": "boolean"
+        },
+        "source_artifact_id": {
+          "minLength": 1,
+          "title": "Source Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "source_artifact_id",
+        "position",
+        "is_original"
+      ],
+      "title": "PortfolioItemContract",
+      "type": "object"
+    },
+    "QualityAssessmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_severity": {
+          "enum": [
+            "none",
+            "minor",
+            "major",
+            "uncertain"
+          ],
+          "title": "Artifact Severity",
+          "type": "string"
+        },
+        "authenticity": {
+          "enum": [
+            "credible",
+            "misleading",
+            "uncertain"
+          ],
+          "title": "Authenticity",
+          "type": "string"
+        },
+        "concerns": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Concerns",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "improvement_score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Improvement Score",
+          "type": "number"
+        },
+        "instruction_adherence": {
+          "enum": [
+            "pass",
+            "partial",
+            "fail",
+            "uncertain"
+          ],
+          "title": "Instruction Adherence",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "realism": {
+          "enum": [
+            "realistic",
+            "uncertain",
+            "unrealistic"
+          ],
+          "title": "Realism",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "unauthorized_modifications": {
+          "items": {
+            "enum": [
+              "identity",
+              "face",
+              "age",
+              "body",
+              "clothing",
+              "achievement",
+              "lifestyle",
+              "background",
+              "other"
+            ],
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Unauthorized Modifications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "photo_id",
+        "realism",
+        "artifact_severity",
+        "instruction_adherence",
+        "authenticity",
+        "improvement_score",
+        "confidence"
+      ],
+      "title": "QualityAssessmentItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/CandidateContract"
+      },
+      "maxItems": 60,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "created_at": {
+      "minLength": 1,
+      "title": "Created At",
+      "type": "string"
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error Code"
+    },
+    "portfolio": {
+      "items": {
+        "$ref": "#/$defs/PortfolioItemContract"
+      },
+      "maxItems": 20,
+      "title": "Portfolio",
+      "type": "array"
+    },
+    "progress": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Progress",
+      "type": "string"
+    },
+    "report": {
+      "additionalProperties": true,
+      "title": "Report",
+      "type": "object"
+    },
+    "request": {
+      "$ref": "#/$defs/OptimizationRequestContract"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "assessment",
+        "planning",
+        "deterministic_edit",
+        "generative_edit",
+        "identity_validation",
+        "quality_validation",
+        "blind_comparison",
+        "selection",
+        "completed",
+        "rejected",
+        "manual_review",
+        "failed",
+        "interrupted"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "updated_at": {
+      "minLength": 1,
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "state",
+    "progress",
+    "created_at",
+    "updated_at",
+    "request",
+    "report",
+    "candidates",
+    "portfolio"
+  ],
+  "title": "OptimizationRunContract",
+  "type": "object"
+}

@@ -156,3 +156,8 @@ def _sanitize_webp(data: bytes) -> tuple[bytes, bool]:
 def _contains_credentials(data: bytes) -> bool:
     lowered = data.lower()
     return b"c2pa" in lowered or b"jumbf" in lowered or b"content credentials" in lowered
+
+
+def has_content_credentials(data: bytes) -> bool:
+    """Conservatively detect embedded content credentials before lossy edits."""
+    return _contains_credentials(data)

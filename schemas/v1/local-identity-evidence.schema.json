@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate_face_count": {
+      "anyOf": [
+        {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Candidate Face Count"
+    },
+    "original_face_count": {
+      "anyOf": [
+        {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Original Face Count"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "similarity": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Similarity"
+    },
+    "status": {
+      "enum": [
+        "match",
+        "drift",
+        "model_unavailable",
+        "no_face",
+        "multiple_faces",
+        "unreliable",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "threshold": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Threshold",
+      "type": "number"
+    },
+    "threshold_status": {
+      "default": "provisional",
+      "enum": [
+        "provisional",
+        "calibrated"
+      ],
+      "title": "Threshold Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "threshold"
+  ],
+  "title": "LocalIdentityEvidenceContract",
+  "type": "object"
+}

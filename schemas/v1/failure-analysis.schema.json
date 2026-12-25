@@ -1,0 +1,77 @@
+{
+  "$defs": {
+    "PromptImprovementProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "failure_code": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Failure Code",
+          "type": "string"
+        },
+        "prompt_id": {
+          "enum": [
+            "P01",
+            "P02",
+            "P03",
+            "P04",
+            "P05",
+            "P06",
+            "P07"
+          ],
+          "title": "Prompt Id",
+          "type": "string"
+        },
+        "proposed_change": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Proposed Change",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "supporting_evidence": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Supporting Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prompt_id",
+        "failure_code",
+        "proposed_change",
+        "supporting_evidence"
+      ],
+      "title": "PromptImprovementProposal",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "proposals": {
+      "items": {
+        "$ref": "#/$defs/PromptImprovementProposal"
+      },
+      "maxItems": 20,
+      "title": "Proposals",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "proposals"
+  ],
+  "title": "FailureAnalysisResponse",
+  "type": "object"
+}
