@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.check_architecture import check_duplicate_code
 from scripts.check_repository import check_source_architecture
 
 
@@ -69,6 +70,46 @@ class SourceArchitectureTests(unittest.TestCase):
         self.assertTrue(
             any("Circular source dependency" in error for error in self.errors())
         )
+
+
+class DuplicateCodeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.tracked = set()
+
+    def write(self, name, content):
+        path = Path(name)
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        self.tracked.add(path)
+
+    def test_advisory_finds_token_clone_ignoring_comments_and_whitespace(self):
+        source = "def score(value):\n" + "".join(
+            f"    value += {index}\n" for index in range(26)
+        ) + "    return value\n"
+        self.write("src/portraitune/first.py", source)
+        self.write(
+            "src/portraitune/second.py",
+            "# comments and indentation do not affect the clone\n"
+            + source.replace("    ", "\t"),
+        )
+
+        warnings = check_duplicate_code(self.root, self.tracked)
+
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("Advisory possible exact duplicate", warnings[0])
+        self.assertIn("first.py", warnings[0])
+        self.assertIn("second.py", warnings[0])
+
+    def test_advisory_ignores_tests_and_small_matches(self):
+        source = "def small(value):\n    return value + 1\n"
+        self.write("src/portraitune/first.py", source)
+        self.write("tests/second.py", source)
+
+        self.assertEqual(check_duplicate_code(self.root, self.tracked), [])
 
 
 if __name__ == "__main__":

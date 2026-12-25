@@ -1,14 +1,13 @@
 """Gemini Interactions API multimodal analysis and image editing routes."""
 
 import base64
-from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import httpx
 
 from ..config import Settings
 from ..images import ImageValidationError, inspect_image
-from .base import ProviderResult
+from .base import ProviderResult, result_from_response
 from .http import MalformedResponse, ProviderError, post
 
 
@@ -61,9 +60,14 @@ class GeminiProvider:
                 inspect_image(image_bytes)
             except ImageValidationError:
                 raise MalformedResponse(self.name) from None
-            return _result(self.name, model, response, raw, image=image_bytes)
+            return result_from_response(
+                self.name, model, response, raw.headers.get("x-goog-request-id"),
+                image=image_bytes,
+            )
         text = _output_text(response)
-        return _result(self.name, model, response, raw, text=text)
+        return result_from_response(
+            self.name, model, response, raw.headers.get("x-goog-request-id"), text=text
+        )
 
 
 def _output_image(response: dict[str, Any]) -> bytes:
@@ -87,7 +91,6 @@ def _output_image(response: dict[str, Any]) -> bytes:
             continue
     raise MalformedResponse("gemini")
 
-
 def _output_text(response: dict[str, Any]) -> str:
     text = response.get("output_text")
     if isinstance(text, str) and text.strip():
@@ -110,43 +113,3 @@ def _output_text(response: dict[str, Any]) -> str:
         if texts and "".join(texts).strip():
             return "".join(texts)
     raise MalformedResponse("gemini")
-
-
-def _result(
-    provider: str, requested: str, response: dict[str, Any], raw: httpx.Response,
-    *, text: str | None = None, image: bytes | None = None,
-) -> ProviderResult:
-    usage = response.get("usage")
-    usage = usage if isinstance(usage, dict) else {}
-    return ProviderResult(
-        provider=provider,
-        requested_model=requested,
-        served_model=_optional_string(response.get("model")),
-        text=text,
-        image=image,
-        input_tokens=_nonnegative_int(usage.get("input_tokens")),
-        output_tokens=_nonnegative_int(usage.get("output_tokens")),
-        cost_usd=_cost(response, usage),
-        provider_request_id=_optional_string(
-            response.get("id") or raw.headers.get("x-goog-request-id")
-        ),
-    )
-
-
-def _optional_string(value: Any) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def _nonnegative_int(value: Any) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
-
-
-def _cost(response: dict[str, Any], usage: dict[str, Any]) -> Decimal | None:
-    value = usage.get("cost_usd", response.get("cost_usd"))
-    if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-        try:
-            amount = Decimal(str(value))
-        except InvalidOperation:
-            return None
-        return amount if amount >= 0 else None
-    return None

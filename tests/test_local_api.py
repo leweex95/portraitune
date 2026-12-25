@@ -13,7 +13,7 @@ from portraitune.contracts.evaluation import (
 )
 from portraitune.contracts.optimization import OptimizationRequestContract
 from portraitune.engine import ExecutionEngine
-from portraitune.local_api import LocalApi
+from portraitune.local_api import LocalApi, _handler
 from portraitune.optimization import OptimizationService
 from portraitune.prompts import PROMPTS
 from tests.helpers import image_bytes
@@ -51,6 +51,26 @@ class LocalApiTests(unittest.TestCase):
         if origin:
             headers["Origin"] = origin
         return self.api.dispatch(method, path, headers, body)
+
+    def test_disconnected_local_client_does_not_log_a_server_traceback(self):
+        class DisconnectedWriter:
+            def write(self, content):
+                raise ConnectionAbortedError("client closed the connection")
+
+        handler_type = _handler(self.api)
+        handler = handler_type.__new__(handler_type)
+        handler.api = self.api
+        handler.command = "GET"
+        handler.path = "/api/v1/contracts"
+        handler.headers = {"Host": "127.0.0.1"}
+        handler.client_address = ("127.0.0.1", 12345)
+        handler.rfile = None
+        handler.wfile = DisconnectedWriter()
+        handler.send_response = lambda status: None
+        handler.send_header = lambda name, value: None
+        handler.end_headers = lambda: None
+
+        handler.do_GET()
 
     def test_ingestion_optimization_review_comparison_and_portfolio_workflow(self):
         original_bytes = image_bytes()
