@@ -14,6 +14,7 @@ from portraitune.contracts.evaluation import (
     CalibrationRequestContract,
     ExperimentApprovalRequest,
     ExperimentCreateRequest,
+    ExperimentCriterionContract,
     EvaluationConfigurationContract,
     GenerationObservationContract,
 )
@@ -91,6 +92,14 @@ class EvaluationMechanicsTests(unittest.TestCase):
         )
         self.assertEqual(criterion.status, "pass")
         self.assertAlmostEqual(criterion.difference, 0.1)
+        regression = _compare_criterion(
+            "identity_preservation",
+            {f"subject-{index}": 0.9 for index in range(20)},
+            {f"subject-{index}": 0.7 for index in range(20)},
+            "non_inferior",
+        )
+        self.assertEqual(regression.status, "fail")
+        self.assertLess(regression.interval_high, 0)
 
 
 class EvaluationDashboardTests(unittest.TestCase):
@@ -185,6 +194,58 @@ class EvaluationDashboardTests(unittest.TestCase):
                 ExperimentApprovalRequest(approved_by="unapproved-fixture-reviewer"),
             )
         self.assertEqual(self.service.store.promotion_history(), [])
+
+    def test_explicit_human_promotion_and_rollback_are_recorded(self):
+        manifest = self.service.store.create_manifest(BenchmarkManifestCreateRequest(
+            benchmark_id="transition-fixture",
+            version=1,
+            configurations=[_configuration(), _configuration("configuration-b")],
+            samples=[_sample("sample-1", "subject-1", "calibration", "a" * 64)],
+        ))
+        experiment = self.service.create_experiment(ExperimentCreateRequest(
+            experiment_id="transition-fixture",
+            benchmark_id=manifest.benchmark_id,
+            manifest_version=manifest.version,
+            champion_configuration_id="configuration-a",
+            challenger_configuration_id="configuration-b",
+            max_generations=2,
+            max_inferences=10,
+            max_spend_usd=Decimal("0.10"),
+        ))
+        approval = ExperimentApprovalRequest(approved_by="fixture-reviewer")
+        with self.assertRaises(ValueError):
+            self.service.promote(experiment.experiment_id, approval)
+        criteria = [
+            ExperimentCriterionContract(
+                name=name, status="pass", definition="transition mechanics fixture"
+            )
+            for name in (
+                "identity_preservation", "authenticity", "visual_quality",
+                "instruction_adherence", "provider_reliability",
+                "cost_per_accepted_image",
+            )
+        ]
+        self.service.store.update_experiment(
+            experiment.experiment_id, "awaiting_human_approval", "test state",
+            criteria=criteria, paired_calibration_subjects=20,
+            paired_held_out_subjects=20,
+        )
+        with self.engine.database.connect() as connection:
+            connection.execute(
+                "UPDATE evaluation_runtime_state SET active_configuration_id=?",
+                ("configuration-a",),
+            )
+        promoted = self.service.promote(experiment.experiment_id, approval)
+        rolled_back = self.service.rollback(experiment.experiment_id, approval)
+        self.assertEqual(promoted.action, "promote")
+        self.assertEqual(rolled_back.action, "rollback")
+        self.assertEqual(promoted.approved_by, "fixture-reviewer")
+        self.assertEqual(rolled_back.approved_by, "fixture-reviewer")
+        self.assertEqual(self.service.store.active_configuration(), "configuration-a")
+        self.assertEqual(
+            [event.action for event in self.service.store.promotion_history()],
+            ["promote", "rollback"],
+        )
 
 
 def _configuration(configuration_id="configuration-a"):
