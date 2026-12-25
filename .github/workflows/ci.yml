@@ -14,9 +14,24 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - run: python scripts/check_repository.py
+      - name: Governance validation
+        run: python scripts/check_repository.py
+
+      - name: Governance regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: PR complexity report
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          MERGE_BASE=$(git merge-base "$BASE" HEAD)
+          python scripts/check_repository.py --base "$MERGE_BASE" >> "$GITHUB_STEP_SUMMARY"
