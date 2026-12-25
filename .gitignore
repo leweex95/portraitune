@@ -1,0 +1,55 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# JavaScript
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Runtime and private data
+private-data/
+artifacts/
+outputs/
+runs/
+logs/
+debug/
+tmp/
+temp/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Photographs
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.tiff
+*.gif
+
+# Local tooling
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
