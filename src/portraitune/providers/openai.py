@@ -7,7 +7,11 @@ import httpx
 
 from ..config import Settings
 from ..images import ImageValidationError, inspect_image
-from .base import ProviderResult, UnsupportedCapability
+from .base import (
+    ProviderResult,
+    UnsupportedCapability,
+    result_from_response,
+)
 from .http import MalformedResponse, ProviderError, post
 
 
@@ -35,12 +39,14 @@ class OpenAIProvider:
         }
         response, raw = self._send("/responses", body)
         text = _response_text(response)
-        return _result(self.name, model, response, text=text, request=raw)
+        return result_from_response(
+            self.name, model, response, raw.headers.get("x-request-id"), text=text
+        )
 
     def edit(self, model: str, prompt: str, image: bytes, media_type: str) -> ProviderResult:
         _require_key(self.settings)
         _one_image(image, media_type)
-        _, suffix = _image_suffix(media_type)
+        suffix = _image_suffix(media_type)
         fields = {"model": model, "prompt": prompt, "n": "1"}
         file = ("portraitune-input" + suffix, image, media_type)
         response, raw = self._send("/images/edits", None, data=fields, files={"image": file})
@@ -50,7 +56,9 @@ class OpenAIProvider:
             inspect_image(output)
         except (ValueError, ImageValidationError):
             raise MalformedResponse(self.name) from None
-        return _result(self.name, model, response, image=output, request=raw)
+        return result_from_response(
+            self.name, model, response, raw.headers.get("x-request-id"), image=output
+        )
 
     def _send(
         self,
@@ -83,11 +91,11 @@ def _one_image(image: bytes, media_type: str) -> None:
         raise ProviderError("openai", "invalid_image_type")
 
 
-def _image_suffix(media_type: str) -> tuple[str, str]:
+def _image_suffix(media_type: str) -> str:
     values = {
-        "image/jpeg": (".jpg", ".jpg"),
-        "image/png": (".png", ".png"),
-        "image/webp": (".webp", ".webp"),
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
     }
     if media_type not in values:
         raise UnsupportedCapability("openai", f"input media type {media_type}")
@@ -122,53 +130,6 @@ def _first_image(response: dict[str, Any]) -> str:
     data = response.get("data")
     if isinstance(data, list) and data and isinstance(data[0], dict):
         value = data[0].get("b64_json")
-        if isinstance(value, str) and value:
-            return value
+    if isinstance(value, str) and value:
+        return value
     raise MalformedResponse("openai")
-
-
-def _result(
-    provider: str,
-    requested: str,
-    response: dict[str, Any],
-    *,
-    request: httpx.Response,
-    text: str | None = None,
-    image: bytes | None = None,
-) -> ProviderResult:
-    usage = response.get("usage")
-    usage = usage if isinstance(usage, dict) else {}
-    return ProviderResult(
-        provider=provider,
-        requested_model=requested,
-        served_model=_optional_string(response.get("model")),
-        text=text,
-        image=image,
-        input_tokens=_nonnegative_int(usage.get("input_tokens")),
-        output_tokens=_nonnegative_int(usage.get("output_tokens")),
-        cost_usd=_cost(response, usage),
-        provider_request_id=_optional_string(
-            response.get("id") or request.headers.get("x-request-id")
-        ),
-    )
-
-
-def _optional_string(value: Any) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def _nonnegative_int(value: Any) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
-
-
-def _cost(response: dict[str, Any], usage: dict[str, Any]):
-    from decimal import Decimal, InvalidOperation
-
-    value = usage.get("cost_usd", response.get("cost_usd"))
-    if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-        try:
-            amount = Decimal(str(value))
-        except InvalidOperation:
-            return None
-        return amount if amount >= 0 else None
-    return None

@@ -23,6 +23,8 @@ evaluation, experimentation, scheduling and persistence.
   modules remain separate while each has one cohesive responsibility.
 - Governance enforces the approved source directories, these dependency
   boundaries and acyclic imports in `scripts/check_repository.py`.
+- Governance reports advisory exact-token duplicate blocks (64+ Python tokens);
+  it ignores comments and whitespace and is not a pass/fail gate.
 
 ## Boundaries
 - portraitune-web owns customer-facing presentation.
@@ -34,10 +36,11 @@ evaluation, experimentation, scheduling and persistence.
 Original photographs are immutable.
 Private data resides outside Git repositories.
 Structured execution and evaluation evidence resides in SQLite.
-Runtime logs are external and retained for seven days.
+HTTP access logging is suppressed; local runtime state and artifacts remain in
+the private data root.
 
 ## Contracts and runtime
-- Pydantic v1 definitions: `src/portraitune/contracts/v1.py`.
+- Pydantic models for the v1 contracts: `src/portraitune/contracts/v1.py`.
 - Frontend-consumable JSON Schemas: `schemas/v1/*.schema.json`.
 - Private runtime root defaults to `%LOCALAPPDATA%/Portraitune` or
   `~/.local/share/portraitune`; `PORTRAITUNE_DATA_DIR` overrides it.
@@ -54,3 +57,10 @@ Runtime logs are external and retained for seven days.
 ## Principles
 Deterministic orchestration, bounded execution, explicit capabilities,
 independent evaluation, reproducible experiments and minimal dependencies.
+
+## Future hosted deployment constraints
+This local, single-user design is not safe for public exposure. A hosted service
+would require tenant-scoped authorization and storage, isolated credentials and
+jobs, explicit consent and deletion, audited access, network-egress controls,
+per-tenant concurrency and hard cost budgets, and defined backup, retention, and
+data-residency policies. None of those hosted-service controls are implemented.

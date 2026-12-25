@@ -7,9 +7,9 @@ import subprocess
 from pathlib import Path
 
 try:
-    from .check_architecture import check_source_architecture
+    from .check_architecture import check_duplicate_code, check_source_architecture
 except ImportError:
-    from check_architecture import check_source_architecture
+    from check_architecture import check_duplicate_code, check_source_architecture
 
 REQUIRED = {
     "AGENTS.md": 100,
@@ -156,6 +156,7 @@ def inspect_repository(root):
                             f"Long function: {name}:{node.name} ({length})"
                         )
 
+    warnings.extend(check_duplicate_code(root, files))
     errors.extend(_check_structural_governance(root, files, tracked))
 
     if docs > 500:

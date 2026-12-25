@@ -117,6 +117,34 @@ class ProviderAdapterTests(unittest.TestCase):
         self.assertEqual(result.image, output)
         self.assertEqual(result.served_model, "gemini-image-served")
 
+    def test_provider_result_metadata_is_validated_for_both_adapters(self):
+        for provider, request_header in (
+            (OpenAIProvider, "x-request-id"),
+            (GeminiProvider, "x-goog-request-id"),
+        ):
+            with self.subTest(provider=provider.name):
+                def handler(request):
+                    return httpx.Response(
+                        200,
+                        headers={request_header: "header-request-id"},
+                        json={
+                            "output_text": "ok",
+                            "usage": {
+                                "cost_usd": "NaN",
+                                "input_tokens": True,
+                                "output_tokens": 2,
+                            },
+                        },
+                    )
+
+                result = provider(self.settings, self.transport(handler)).analyze(
+                    "model", "prompt", self.image, self.media_type
+                )
+                self.assertIsNone(result.cost_usd)
+                self.assertIsNone(result.input_tokens)
+                self.assertEqual(result.output_tokens, 2)
+                self.assertEqual(result.provider_request_id, "header-request-id")
+
     def test_http_errors_are_redacted_and_429_retries_are_bounded(self):
         calls = 0
 
