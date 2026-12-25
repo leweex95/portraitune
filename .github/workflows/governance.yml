@@ -2,6 +2,10 @@ name: Repository Governance
 
 on:
   workflow_call:
+    inputs:
+      governance_ref:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -15,17 +19,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: target
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/checkout@v4
         with:
           repository: leweex95/portraitune
-          ref: master
+          ref: ${{ inputs.governance_ref }}
           path: governance-source
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Check repository
+      - name: Governance validation
+        run: python governance-source/scripts/check_repository.py target
+
+      - name: PR complexity report
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          python governance-source/scripts/check_repository.py target
+          MERGE_BASE=$(git -C target merge-base "$BASE" HEAD)
+          python governance-source/scripts/check_repository.py target --base "$MERGE_BASE" >> "$GITHUB_STEP_SUMMARY"
