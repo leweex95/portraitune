@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS executions (
   prompt_version TEXT NOT NULL,
   parameters_json TEXT NOT NULL,
   independent INTEGER NOT NULL,
+  provenance_inputs_json TEXT NOT NULL DEFAULT '[]',
   max_inferences INTEGER NOT NULL,
   max_generations INTEGER NOT NULL,
   max_cost_usd TEXT NOT NULL,
@@ -80,7 +81,9 @@ CREATE TABLE IF NOT EXISTS provenance (
   output_tokens INTEGER,
   cost_usd TEXT,
   cost_status TEXT NOT NULL CHECK(cost_status IN ('measured', 'estimated', 'unavailable')),
-  provider_request_id TEXT
+  provider_request_id TEXT,
+  input_artifact_ids_json TEXT NOT NULL DEFAULT '[]',
+  input_sha256 TEXT
 );
 CREATE TABLE IF NOT EXISTS operation_cache (
   cache_key TEXT PRIMARY KEY,
@@ -89,6 +92,39 @@ CREATE TABLE IF NOT EXISTS operation_cache (
   output_artifact_id TEXT REFERENCES artifacts(artifact_id) ON DELETE SET NULL,
   provenance_id TEXT,
   updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS optimization_runs (
+  run_id TEXT PRIMARY KEY,
+  state TEXT NOT NULL,
+  request_json TEXT NOT NULL,
+  progress TEXT NOT NULL,
+  error_code TEXT,
+  report_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  finished_at TEXT
+);
+CREATE TABLE IF NOT EXISTS optimization_candidates (
+  candidate_id TEXT PRIMARY KEY,
+  run_id TEXT NOT NULL REFERENCES optimization_runs(run_id) ON DELETE CASCADE,
+  source_artifact_id TEXT NOT NULL REFERENCES artifacts(artifact_id),
+  artifact_id TEXT NOT NULL REFERENCES artifacts(artifact_id),
+  candidate_json TEXT NOT NULL,
+  review_note TEXT,
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS candidates_run ON optimization_candidates(run_id, created_at);
+CREATE TABLE IF NOT EXISTS portfolio_items (
+  run_id TEXT NOT NULL REFERENCES optimization_runs(run_id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  artifact_id TEXT NOT NULL REFERENCES artifacts(artifact_id),
+  source_artifact_id TEXT NOT NULL REFERENCES artifacts(artifact_id),
+  candidate_id TEXT REFERENCES optimization_candidates(candidate_id),
+  selected INTEGER NOT NULL DEFAULT 1,
+  is_original INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(run_id, position),
+  UNIQUE(run_id, artifact_id)
 );
 """
 
@@ -101,6 +137,7 @@ class Database:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:
             connection.executescript(_SCHEMA)
+            self._migrate(connection)
             connection.execute("PRAGMA journal_mode = WAL")
 
     def connect(self) -> sqlite3.Connection:
@@ -111,3 +148,27 @@ class Database:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA busy_timeout = 5000")
         return connection
+
+    @staticmethod
+    def _migrate(connection: sqlite3.Connection) -> None:
+        additions = {
+            "executions": (
+                "provenance_inputs_json",
+                "TEXT NOT NULL DEFAULT '[]'",
+            ),
+            "provenance": (
+                "input_artifact_ids_json",
+                "TEXT NOT NULL DEFAULT '[]'",
+            ),
+        }
+        for table, (column, declaration) in additions.items():
+            columns = {
+                row["name"] for row in connection.execute(f"PRAGMA table_info({table})")
+            }
+            if column not in columns:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {declaration}")
+        provenance_columns = {
+            row["name"] for row in connection.execute("PRAGMA table_info(provenance)")
+        }
+        if "input_sha256" not in provenance_columns:
+            connection.execute("ALTER TABLE provenance ADD COLUMN input_sha256 TEXT")

@@ -26,7 +26,9 @@ class ExecutionStore:
     def __init__(self, database: Database):
         self.database = database
 
-    def create(self, request, cache_keys: list[str]) -> str:
+    def create(
+        self, request, cache_keys: list[str], provenance_inputs: list[str] | None = None
+    ) -> str:
         execution_id = str(uuid.uuid4())
         now = _now()
         with self.database.connect() as connection:
@@ -34,14 +36,17 @@ class ExecutionStore:
             connection.execute(
                 """INSERT INTO executions
                 (execution_id, status, operation, provider, requested_model, prompt,
-                 prompt_version, parameters_json, independent, max_inferences,
+                 prompt_version, parameters_json, independent, provenance_inputs_json,
+                 max_inferences,
                  max_generations, max_cost_usd, request_cost_reserve_usd, created_at)
-                VALUES (?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                VALUES (?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     execution_id, request.operation, request.provider, request.model,
                     request.prompt, request.prompt_version,
                     json.dumps(request.parameters, sort_keys=True, separators=(",", ":")),
-                    int(request.independent), request.max_inferences,
+                    int(request.independent),
+                    json.dumps(sorted(set(provenance_inputs or [])), separators=(",", ":")),
+                    request.max_inferences,
                     request.max_generations, str(request.max_cost_usd),
                     str(request.request_cost_reserve_usd), now,
                 ),
@@ -171,8 +176,13 @@ class ExecutionStore:
             if task is None:
                 raise ValueError("execution task not found")
             connection.execute(
-                """INSERT INTO provenance VALUES
-                (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                """INSERT INTO provenance
+                   (provenance_id, execution_id, task_id, output_artifact_id, provider,
+                    requested_model, served_model, prompt_version, parameters_sha256,
+                    started_at, finished_at, latency_ms, input_tokens, output_tokens,
+                    cost_usd, cost_status, provider_request_id, input_artifact_ids_json,
+                    input_sha256)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     provenance_id, task["execution_id"], task_id, output.artifact_id,
                     provenance["provider"], provenance["requested_model"],
@@ -182,6 +192,8 @@ class ExecutionStore:
                     provenance["input_tokens"], provenance["output_tokens"],
                     provenance["cost_usd"], provenance["cost_status"],
                     provenance["provider_request_id"],
+                    json.dumps(provenance.get("input_artifact_ids", []), separators=(",", ":")),
+                    provenance.get("input_sha256"),
                 ),
             )
             connection.execute(
@@ -310,6 +322,22 @@ class ExecutionStore:
                 (execution_id,),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def task_provenance(self, task_id: str) -> dict | None:
+        with self.database.connect() as connection:
+            row = connection.execute(
+                """SELECT p.* FROM execution_tasks t
+                   LEFT JOIN provenance p ON p.provenance_id=t.provenance_id
+                   WHERE t.task_id=?""",
+                (task_id,),
+            ).fetchone()
+        if row is None or row["provenance_id"] is None:
+            return None
+        value = dict(row)
+        value["input_artifact_ids"] = json.loads(
+            value.pop("input_artifact_ids_json", "[]")
+        )
+        return value
 
     def expire_task_cache(self, task_id: str) -> None:
         with self.database.connect() as connection:

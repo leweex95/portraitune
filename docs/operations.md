@@ -40,3 +40,16 @@ execution remains disabled until `PORTRAITUNE_SCHEDULED_EXECUTION_ENABLED=1`
 is configured, and the private request file and provider secrets are supplied.
 The request file must be inside the private data root. No photos or outputs
 are uploaded as workflow artifacts.
+
+## Local web review
+
+Start the loopback API with `uv run portraitune serve` and the separate web
+client with `npm run dev` from the `portraitune-web` checkout. The client is
+served at `http://127.0.0.1:4173`; it consumes the versioned API at
+`http://127.0.0.1:8765/api/v1`. Keep both services on loopback. The web client
+does not store photos or duplicate optimization and portfolio rules.
+
+For browser integration tests, run `uv run python -m tests.fixture_api_server`
+from the core checkout. This temporary API uses deterministic fake providers,
+an isolated temporary data directory and disabled paid inference; it never
+calls a live provider and deletes its data when stopped.

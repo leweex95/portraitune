@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "IdentityAssessmentItem": {
+      "additionalProperties": false,
+      "properties": {
+        "apparent_age_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Apparent Age Preserved",
+          "type": "string"
+        },
+        "body_proportions_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Body Proportions Preserved",
+          "type": "string"
+        },
+        "concerns": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Concerns",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "face_structure_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Face Structure Preserved",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "recognizable_features_preserved": {
+          "enum": [
+            "yes",
+            "no",
+            "uncertain"
+          ],
+          "title": "Recognizable Features Preserved",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "same_person",
+            "different_person",
+            "uncertain"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photo_id",
+        "verdict",
+        "face_structure_preserved",
+        "recognizable_features_preserved",
+        "body_proportions_preserved",
+        "apparent_age_preserved",
+        "confidence"
+      ],
+      "title": "IdentityAssessmentItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assessments": {
+      "items": {
+        "$ref": "#/$defs/IdentityAssessmentItem"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Assessments",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "assessments"
+  ],
+  "title": "IdentityAssessmentResponse",
+  "type": "object"
+}

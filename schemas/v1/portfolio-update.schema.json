@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "PortfolioItemContract": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "minLength": 1,
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Candidate Id"
+        },
+        "is_original": {
+          "title": "Is Original",
+          "type": "boolean"
+        },
+        "position": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "selected": {
+          "default": true,
+          "title": "Selected",
+          "type": "boolean"
+        },
+        "source_artifact_id": {
+          "minLength": 1,
+          "title": "Source Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "source_artifact_id",
+        "position",
+        "is_original"
+      ],
+      "title": "PortfolioItemContract",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/PortfolioItemContract"
+      },
+      "maxItems": 20,
+      "title": "Items",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "title": "PortfolioUpdateRequest",
+  "type": "object"
+}

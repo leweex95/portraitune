@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "EnhancementPlanItem": {
+      "additionalProperties": false,
+      "properties": {
+        "adjustments": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Adjustments",
+          "type": "object"
+        },
+        "generation_scope": {
+          "anyOf": [
+            {
+              "enum": [
+                "localized_cleanup",
+                "lighting"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Scope"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instructions"
+        },
+        "method": {
+          "enum": [
+            "retain",
+            "deterministic",
+            "generative"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "photo_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "priority": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "rationale": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "risk_flags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Risk Flags",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photo_id",
+        "priority",
+        "method",
+        "rationale"
+      ],
+      "title": "EnhancementPlanItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "plans": {
+      "items": {
+        "$ref": "#/$defs/EnhancementPlanItem"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Plans",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plans"
+  ],
+  "title": "EnhancementPlanResponse",
+  "type": "object"
+}

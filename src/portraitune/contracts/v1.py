@@ -72,6 +72,8 @@ class ProvenanceContract(ContractModel):
     input_tokens: NumericMetric
     output_tokens: NumericMetric
     cost_usd: NumericMetric
+    input_artifact_ids: list[str] = Field(default_factory=list)
+    input_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class CapabilityStatus(StrEnum):

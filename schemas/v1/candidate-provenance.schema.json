@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cost_status": {
+      "enum": [
+        "measured",
+        "estimated",
+        "unavailable",
+        "not_applicable"
+      ],
+      "title": "Cost Status",
+      "type": "string"
+    },
+    "cost_usd": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost Usd"
+    },
+    "execution_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Execution Ids",
+      "type": "array"
+    },
+    "finished_at": {
+      "minLength": 1,
+      "title": "Finished At",
+      "type": "string"
+    },
+    "input_artifact_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Input Artifact Ids",
+      "type": "array"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "method": {
+      "enum": [
+        "deterministic",
+        "generative"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "parameters_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Parameters Sha256",
+      "type": "string"
+    },
+    "prompt_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 1,
+      "title": "Prompt Versions",
+      "type": "object"
+    },
+    "provider": {
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "requested_model": {
+      "minLength": 1,
+      "title": "Requested Model",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "served_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Served Model"
+    },
+    "started_at": {
+      "minLength": 1,
+      "title": "Started At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "method",
+    "input_artifact_ids",
+    "input_sha256",
+    "prompt_versions",
+    "provider",
+    "requested_model",
+    "parameters_sha256",
+    "started_at",
+    "finished_at",
+    "cost_status"
+  ],
+  "title": "CandidateProvenanceContract",
+  "type": "object"
+}

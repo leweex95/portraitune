@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "BlindComparisonItem": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "pair_id": {
+          "maxLength": 80,
+          "minLength": 8,
+          "title": "Pair Id",
+          "type": "string"
+        },
+        "rationale": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "winner": {
+          "enum": [
+            "left",
+            "right",
+            "tie",
+            "uncertain"
+          ],
+          "title": "Winner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pair_id",
+        "winner",
+        "confidence",
+        "rationale"
+      ],
+      "title": "BlindComparisonItem",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "comparisons": {
+      "items": {
+        "$ref": "#/$defs/BlindComparisonItem"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Comparisons",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "comparisons"
+  ],
+  "title": "BlindComparisonResponse",
+  "type": "object"
+}

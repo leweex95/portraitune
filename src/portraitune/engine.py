@@ -18,7 +18,12 @@ from .execution_store import (
     ExecutionBusy,
     ExecutionStore,
 )
-from .images import CredentialPreservationError, ImageValidationError, sanitize_image
+from .images import (
+    CredentialPreservationError,
+    ImageValidationError,
+    has_content_credentials,
+    sanitize_image,
+)
 from .providers import providers
 from .providers.http import ProviderError
 
@@ -80,15 +85,27 @@ class ExecutionEngine:
         self.store = ExecutionStore(self.database)
         self.provider_map = providers(settings)
 
-    def execute(self, request: ExecutionRequest) -> tuple[str, str]:
+    def execute(
+        self,
+        request: ExecutionRequest,
+        *,
+        allow_private_inputs: bool = False,
+        provenance_input_ids: list[str] | None = None,
+    ) -> tuple[str, str]:
         self._validate_budget(request)
         cache_keys = []
         for artifact_id in request.artifact_ids:
             artifact = self.artifacts.get(artifact_id)
-            if artifact.kind != "original":
+            allowed = artifact.kind == "original" or (
+                allow_private_inputs and artifact.kind in {"analysis", "derived"}
+            )
+            if not allowed:
                 raise ValueError("executions require immutable original artifacts")
             cache_keys.append(self._cache_key(request, artifact.sha256))
-        execution_id = self.store.create(request, cache_keys)
+        input_ids = sorted(set(provenance_input_ids or []))
+        for artifact_id in input_ids:
+            self.artifacts.get(artifact_id)
+        execution_id = self.store.create(request, cache_keys, input_ids)
         status = self._run(execution_id)
         return execution_id, status
 
@@ -149,6 +166,10 @@ class ExecutionEngine:
 
     def _execute_task(self, execution: dict, task: dict) -> None:
         artifact, original = self.artifacts.read(task["input_artifact_id"])
+        if execution["operation"] == "edit" and has_content_credentials(original):
+            raise CredentialPreservationError(
+                "provider editing cannot preserve embedded content credentials"
+            )
         provider_image, media_type, _ = sanitize_image(original)
         provider = self.provider_map[execution["provider"]]
         start = datetime.now(timezone.utc)
@@ -173,7 +194,18 @@ class ExecutionEngine:
         output = self._save_result(execution["operation"], result)
         cost, cost_status = self._cost(execution["operation"], result)
         params_hash = hashlib.sha256(
-            json.dumps(self._effective_parameters(execution), sort_keys=True).encode()
+            json.dumps(
+                {
+                    "provider_parameters": self._effective_parameters(execution),
+                    "input_sha256": artifact.sha256,
+                    "input_artifact_ids": sorted({
+                        task["input_artifact_id"],
+                        *json.loads(execution.get("provenance_inputs_json", "[]")),
+                    }),
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
         ).hexdigest()
         self.store.complete_task(
             task["task_id"], output,
@@ -191,6 +223,11 @@ class ExecutionEngine:
                 "cost_usd": str(cost) if cost is not None else None,
                 "cost_status": cost_status,
                 "provider_request_id": result.provider_request_id,
+                "input_artifact_ids": sorted({
+                    task["input_artifact_id"],
+                    *json.loads(execution.get("provenance_inputs_json", "[]")),
+                }),
+                "input_sha256": artifact.sha256,
             },
             bool(execution["independent"]),
         )
