@@ -50,6 +50,11 @@
     "CandidateProvenanceContract": {
       "additionalProperties": false,
       "properties": {
+        "cached_execution": {
+          "default": false,
+          "title": "Cached Execution",
+          "type": "boolean"
+        },
         "cost_status": {
           "enum": [
             "measured",
@@ -85,6 +90,24 @@
           "minLength": 1,
           "title": "Finished At",
           "type": "string"
+        },
+        "generation_execution_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Execution Id"
+        },
+        "independent_replicate": {
+          "default": false,
+          "title": "Independent Replicate",
+          "type": "boolean"
         },
         "input_artifact_ids": {
           "items": {
@@ -136,6 +159,18 @@
           "default": "1.0",
           "title": "Schema Version",
           "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
         },
         "served_model": {
           "anyOf": [

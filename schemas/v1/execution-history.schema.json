@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "completed_count": {
+      "minimum": 0,
+      "title": "Completed Count",
+      "type": "integer"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error Code"
+    },
+    "execution_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "analyze",
+        "edit"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "provider": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "requested_model": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Requested Model",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "interrupted"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "task_count": {
+      "minimum": 0,
+      "title": "Task Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "execution_id",
+    "status",
+    "operation",
+    "provider",
+    "requested_model",
+    "created_at",
+    "task_count",
+    "completed_count"
+  ],
+  "title": "ExecutionHistoryContract",
+  "type": "object"
+}

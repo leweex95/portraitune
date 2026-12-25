@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "automated_identity_outcome": {
+      "enum": [
+        "preserved",
+        "not_preserved",
+        "uncertain",
+        "unavailable"
+      ],
+      "title": "Automated Identity Outcome",
+      "type": "string"
+    },
+    "benchmark_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Benchmark Id",
+      "type": "string"
+    },
+    "cached_execution": {
+      "title": "Cached Execution",
+      "type": "boolean"
+    },
+    "candidate_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Candidate Id"
+    },
+    "configuration_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Configuration Id",
+      "type": "string"
+    },
+    "cost_status": {
+      "enum": [
+        "measured",
+        "estimated",
+        "unavailable",
+        "not_applicable"
+      ],
+      "title": "Cost Status",
+      "type": "string"
+    },
+    "cost_usd": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost Usd"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "evidence_origin": {
+      "default": "live",
+      "enum": [
+        "live",
+        "fixture"
+      ],
+      "title": "Evidence Origin",
+      "type": "string"
+    },
+    "execution_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Execution Id"
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "failed",
+        "interrupted"
+      ],
+      "title": "Execution Status",
+      "type": "string"
+    },
+    "generation_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Generation Id",
+      "type": "string"
+    },
+    "identity_similarity": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Identity Similarity"
+    },
+    "independent_replicate": {
+      "title": "Independent Replicate",
+      "type": "boolean"
+    },
+    "latency_ms": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latency Ms"
+    },
+    "manifest_version": {
+      "minimum": 1,
+      "title": "Manifest Version",
+      "type": "integer"
+    },
+    "method": {
+      "enum": [
+        "deterministic",
+        "generative"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "output_artifact_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Artifact Id"
+    },
+    "parameters_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Parameters Sha256",
+      "type": "string"
+    },
+    "prompt_version": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "provider": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "replicate_index": {
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Replicate Index",
+      "type": "integer"
+    },
+    "requested_model": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Requested Model",
+      "type": "string"
+    },
+    "sample_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    },
+    "served_model": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Served Model"
+    },
+    "subject_group_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Subject Group Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generation_id",
+    "benchmark_id",
+    "manifest_version",
+    "sample_id",
+    "subject_group_id",
+    "configuration_id",
+    "replicate_index",
+    "method",
+    "independent_replicate",
+    "cached_execution",
+    "provider",
+    "requested_model",
+    "prompt_version",
+    "parameters_sha256",
+    "automated_identity_outcome",
+    "execution_status",
+    "cost_status",
+    "created_at"
+  ],
+  "title": "GenerationObservationContract",
+  "type": "object"
+}

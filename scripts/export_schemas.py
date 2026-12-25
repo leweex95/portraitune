@@ -16,9 +16,9 @@ def main() -> None:
         path = output / f"{name}.schema.json"
         schema = model.model_json_schema()
         schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-        path.write_text(
-            json.dumps(schema, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
+        # Use bytes so Windows does not translate canonical LF newlines to CRLF.
+        path.write_bytes(
+            (json.dumps(schema, indent=2, sort_keys=True) + "\n").encode("utf-8")
         )
         print(path.relative_to(ROOT).as_posix())
 

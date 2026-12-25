@@ -121,13 +121,13 @@ class FixtureGateway:
             model, None, "not_applicable", prompt_id,
         )
 
-    def edit(self, prompt, artifact_id, provider, model):
+    def edit(self, prompt, artifact_id, provider, model, *, independent=False):
         self.calls.append("P03")
         self.p03_prompts.append(prompt)
         source = self.engine.artifacts.read(artifact_id)[1]
         return InferenceResult(
             source, f"fixture-P03-{len(self.calls)}", provider, model, model,
-            None, "not_applicable", "P03",
+            None, "not_applicable", "P03", independent=independent,
         )
 
 

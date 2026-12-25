@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "calibration_drift_subjects": {
+      "minimum": 0,
+      "title": "Calibration Drift Subjects",
+      "type": "integer"
+    },
+    "calibration_preserved_subjects": {
+      "minimum": 0,
+      "title": "Calibration Preserved Subjects",
+      "type": "integer"
+    },
+    "calibration_subjects": {
+      "minimum": 0,
+      "title": "Calibration Subjects",
+      "type": "integer"
+    },
+    "held_out_balanced_accuracy": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held Out Balanced Accuracy"
+    },
+    "held_out_balanced_accuracy_interval_high": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held Out Balanced Accuracy Interval High"
+    },
+    "held_out_balanced_accuracy_interval_low": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held Out Balanced Accuracy Interval Low"
+    },
+    "held_out_false_acceptance_rate": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held Out False Acceptance Rate"
+    },
+    "held_out_false_rejection_rate": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Held Out False Rejection Rate"
+    },
+    "held_out_subjects": {
+      "minimum": 0,
+      "title": "Held Out Subjects",
+      "type": "integer"
+    },
+    "limitation": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Limitation",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "empirical",
+        "blocked",
+        "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "threshold": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Threshold"
+    }
+  },
+  "required": [
+    "status",
+    "calibration_subjects",
+    "calibration_preserved_subjects",
+    "calibration_drift_subjects",
+    "held_out_subjects",
+    "limitation"
+  ],
+  "title": "CalibrationSummaryContract",
+  "type": "object"
+}

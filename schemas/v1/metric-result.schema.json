@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "confidence_level": {
+      "anyOf": [
+        {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": 0.95,
+      "title": "Confidence Level"
+    },
+    "definition": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Definition",
+      "type": "string"
+    },
+    "denominator": {
+      "minimum": 0,
+      "title": "Denominator",
+      "type": "integer"
+    },
+    "interval_high": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Interval High"
+    },
+    "interval_low": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Interval Low"
+    },
+    "limitation": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limitation"
+    },
+    "name": {
+      "enum": [
+        "facial_embedding_similarity",
+        "human_identity_preservation",
+        "identity_rejection_rate",
+        "visual_artifact_rate",
+        "instruction_adherence",
+        "blind_enhancement_preference_rate",
+        "output_quality_variance",
+        "accepted_generation_rate",
+        "inter_evaluator_agreement",
+        "false_acceptance_rate",
+        "false_rejection_rate",
+        "cost_per_accepted_image",
+        "execution_latency",
+        "provider_reliability",
+        "observed_model_drift"
+      ],
+      "title": "Name",
+      "type": "string"
+    },
+    "numerator": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Numerator"
+    },
+    "observations": {
+      "minimum": 0,
+      "title": "Observations",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "statistical_unit": {
+      "enum": [
+        "subject_group",
+        "generation",
+        "accepted_image"
+      ],
+      "title": "Statistical Unit",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "measured",
+        "estimated",
+        "provisional",
+        "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "subjects": {
+      "minimum": 0,
+      "title": "Subjects",
+      "type": "integer"
+    },
+    "unit": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Unit",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Value"
+    }
+  },
+  "required": [
+    "name",
+    "value",
+    "status",
+    "unit",
+    "denominator",
+    "observations",
+    "subjects",
+    "statistical_unit",
+    "definition"
+  ],
+  "title": "MetricResultContract",
+  "type": "object"
+}

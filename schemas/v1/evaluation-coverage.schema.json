@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cached_executions": {
+      "minimum": 0,
+      "title": "Cached Executions",
+      "type": "integer"
+    },
+    "calibration_subjects": {
+      "minimum": 0,
+      "title": "Calibration Subjects",
+      "type": "integer"
+    },
+    "development_subjects": {
+      "minimum": 0,
+      "title": "Development Subjects",
+      "type": "integer"
+    },
+    "evidence_sufficiency": {
+      "enum": [
+        "sufficient",
+        "insufficient",
+        "unavailable"
+      ],
+      "title": "Evidence Sufficiency",
+      "type": "string"
+    },
+    "fixture_generations": {
+      "minimum": 0,
+      "title": "Fixture Generations",
+      "type": "integer"
+    },
+    "held_out_subjects": {
+      "minimum": 0,
+      "title": "Held Out Subjects",
+      "type": "integer"
+    },
+    "independent_generations": {
+      "minimum": 0,
+      "title": "Independent Generations",
+      "type": "integer"
+    },
+    "manifests": {
+      "minimum": 0,
+      "title": "Manifests",
+      "type": "integer"
+    },
+    "missing_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Missing Evidence",
+      "type": "array"
+    },
+    "reviewed_subjects": {
+      "minimum": 0,
+      "title": "Reviewed Subjects",
+      "type": "integer"
+    },
+    "samples": {
+      "minimum": 0,
+      "title": "Samples",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifests",
+    "samples",
+    "development_subjects",
+    "calibration_subjects",
+    "held_out_subjects",
+    "independent_generations",
+    "cached_executions",
+    "fixture_generations",
+    "reviewed_subjects",
+    "evidence_sufficiency"
+  ],
+  "title": "EvaluationCoverageContract",
+  "type": "object"
+}

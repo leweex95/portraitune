@@ -1,14 +1,21 @@
 import json
 import tempfile
 import unittest
+import uuid
 from decimal import Decimal
 from pathlib import Path
 
 from portraitune.config import Settings
+from portraitune.contracts.evaluation import (
+    BenchmarkManifestCreateRequest,
+    BenchmarkSampleContract,
+    EvaluationConfigurationContract,
+)
 from portraitune.contracts.optimization import OptimizationRequestContract
 from portraitune.engine import ExecutionEngine
 from portraitune.local_api import LocalApi
 from portraitune.optimization import OptimizationService
+from portraitune.prompts import PROMPTS
 from tests.helpers import image_bytes
 from tests.test_optimization import FixtureGateway, FixtureIdentity
 
@@ -167,6 +174,151 @@ class LocalApiTests(unittest.TestCase):
         )
         self.assertEqual(status, 400)
         self.assertEqual(json.loads(error)["code"], "invalid_request")
+
+    def test_fixture_benchmark_run_is_recorded_as_provisional_evidence(self):
+        _, _, uploaded = self.request(
+            "POST", "/api/v1/photos", image_bytes(), "image/png"
+        )
+        original = json.loads(uploaded)
+        config = EvaluationConfigurationContract(
+            configuration_id="fixture-config",
+            provider="openai",
+            model="fixture-generator",
+            evaluator_provider="gemini",
+            evaluator_model="fixture-evaluator",
+            variants_per_photo=1,
+            prompt_versions={
+                key: prompt.versioned_id for key, prompt in PROMPTS.items()
+            },
+        )
+        manifest_request = BenchmarkManifestCreateRequest(
+            benchmark_id="fixture-benchmark",
+            version=1,
+            configurations=[config],
+            samples=[
+                BenchmarkSampleContract(
+                    sample_id="fixture-sample",
+                    subject_group_id="fixture-subject",
+                    partition="calibration",
+                    original_artifact_id=original["artifact_id"],
+                    original_sha256=original["sha256"],
+                    instruction_ref="fixture-instruction",
+                    editing_instructions="Make a bounded fixture-only lighting change.",
+                    generation_scope="lighting",
+                )
+            ],
+        )
+        status, _, receipt_body = self.request(
+            "POST",
+            "/api/v1/evaluation/manifests",
+            manifest_request.model_dump_json().encode(),
+        )
+        self.assertEqual(status, 201)
+        receipt = json.loads(receipt_body)
+        self.assertEqual(receipt["benchmark_id"], "fixture-benchmark")
+        self.assertEqual(receipt["version"], 1)
+        self.assertEqual(len(receipt["content_sha256"]), 64)
+
+        request = OptimizationRequestContract(
+            artifact_ids=[original["artifact_id"]],
+            provider="openai",
+            model="fixture-generator",
+            evaluator_provider="gemini",
+            evaluator_model="fixture-evaluator",
+            variants_per_photo=1,
+            benchmark_id="fixture-benchmark",
+            benchmark_version=1,
+            configuration_id="fixture-config",
+            independent_generations=True,
+        )
+        status, _, response = self.request(
+            "POST", "/api/v1/optimizations",
+            request.model_dump_json().encode(),
+        )
+        self.assertEqual(status, 200)
+        run_id = json.loads(response)["run_id"]
+        status, _, run_body = self.request(
+            "GET", f"/api/v1/optimizations/{run_id}"
+        )
+        self.assertEqual(status, 200)
+        run = json.loads(run_body)
+        self.assertEqual(run["report"]["benchmark_evidence_status"], "recorded")
+
+        status, _, dashboard_body = self.request(
+            "GET", "/api/v1/evaluation/dashboard"
+        )
+        self.assertEqual(status, 200)
+        dashboard = json.loads(dashboard_body)
+        self.assertEqual(dashboard["coverage"]["fixture_generations"], 1)
+        self.assertEqual(dashboard["coverage"]["evidence_sufficiency"], "insufficient")
+        self.assertEqual(dashboard["calibration"]["status"], "blocked")
+        self.assertIn("Fixture results validate calibration mechanics", dashboard["calibration"]["limitation"])
+        self.assertTrue(all(
+            item["status"] in {"unavailable", "provisional"}
+            for item in dashboard["metrics"]
+        ))
+        candidate_id = run["candidates"][0]["candidate_id"]
+        status, _, task_body = self.request(
+            "POST",
+            "/api/v1/evaluation/blind-pairs",
+            json.dumps({
+                "candidate_id": candidate_id,
+                "reviewer_id": "fixture-reviewer",
+            }).encode(),
+        )
+        self.assertEqual(status, 201)
+        task = json.loads(task_body)
+        pair_id = task["pair_id"]
+        status, _, review_status_body = self.request(
+            "POST",
+            "/api/v1/evaluation/review-status",
+            json.dumps({"reviewer_id": "fixture-reviewer"}).encode(),
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(review_status_body), {
+            "schema_version": "1.0",
+            "human_judged_candidate_ids": [],
+            "blind_preferred_candidate_ids": [],
+        })
+
+        wrong_reviewer = json.dumps({
+            "reviewer_id": "different-fixture-reviewer",
+            "winner": "left",
+        }).encode()
+        status, _, conflict = self.request(
+            "POST",
+            f"/api/v1/evaluation/blind-pairs/{pair_id}/judgment",
+            wrong_reviewer,
+        )
+        self.assertEqual(status, 409)
+        self.assertEqual(json.loads(conflict)["code"], "evidence_conflict")
+
+        status, headers, image = self.request(
+            "GET",
+            f"/api/v1/evaluation/blind-pairs/{pair_id}/images/left",
+            content_type="application/json",
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Content-Type"], "image/png")
+        self.assertTrue(image)
+
+        generation = self.api.evaluation.store.generation_for_candidate(candidate_id)
+        blinded_sides = []
+        for side in (0, 1):
+            task = self.api.evaluation.store.create_blind_pair(
+                generation,
+                original["artifact_id"],
+                f"fixture-reviewer-{side}",
+                random_bytes=lambda _: f"fixture-pair-{uuid.uuid4().hex}",
+                random_side=lambda _, selected=side: selected,
+            )
+            with self.engine.database.connect() as connection:
+                row = connection.execute(
+                    "SELECT candidate_on_left FROM blind_review_pairs WHERE pair_id=?",
+                    (task.pair_id,),
+                ).fetchone()
+            blinded_sides.append(bool(row["candidate_on_left"]))
+        self.assertEqual(blinded_sides, [False, True])
 
 
 if __name__ == "__main__":

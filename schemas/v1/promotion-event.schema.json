@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "enum": [
+        "promote",
+        "rollback"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "approved_by": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Approved By",
+      "type": "string"
+    },
+    "configuration_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Configuration Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "event_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "experiment_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "previous_configuration_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Configuration Id"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "experiment_id",
+    "action",
+    "configuration_id",
+    "approved_by",
+    "created_at"
+  ],
+  "title": "PromotionEventContract",
+  "type": "object"
+}

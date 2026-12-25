@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "benchmark_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Benchmark Id",
+      "type": "string"
+    },
+    "challenger_configuration_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Challenger Configuration Id",
+      "type": "string"
+    },
+    "champion_configuration_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Champion Configuration Id",
+      "type": "string"
+    },
+    "experiment_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "manifest_version": {
+      "minimum": 1,
+      "title": "Manifest Version",
+      "type": "integer"
+    },
+    "max_generations": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Generations",
+      "type": "integer"
+    },
+    "max_inferences": {
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Max Inferences",
+      "type": "integer"
+    },
+    "max_spend_usd": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Max Spend Usd"
+    },
+    "minimum_subjects": {
+      "default": 20,
+      "maximum": 500,
+      "minimum": 20,
+      "title": "Minimum Subjects",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "benchmark_id",
+    "manifest_version",
+    "champion_configuration_id",
+    "challenger_configuration_id",
+    "max_generations",
+    "max_inferences",
+    "max_spend_usd"
+  ],
+  "title": "ExperimentCreateRequest",
+  "type": "object"
+}

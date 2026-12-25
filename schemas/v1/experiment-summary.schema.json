@@ -1,0 +1,258 @@
+{
+  "$defs": {
+    "ExperimentCriterionContract": {
+      "additionalProperties": false,
+      "properties": {
+        "challenger_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Challenger Value"
+        },
+        "champion_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Champion Value"
+        },
+        "definition": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "difference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Difference"
+        },
+        "interval_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval High"
+        },
+        "interval_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval Low"
+        },
+        "name": {
+          "enum": [
+            "identity_preservation",
+            "authenticity",
+            "visual_quality",
+            "instruction_adherence",
+            "provider_reliability",
+            "cost_per_accepted_image"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "insufficient_evidence"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "definition"
+      ],
+      "title": "ExperimentCriterionContract",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approved_by": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved By"
+    },
+    "benchmark_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Benchmark Id",
+      "type": "string"
+    },
+    "challenger_configuration_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Challenger Configuration Id",
+      "type": "string"
+    },
+    "champion_configuration_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Champion Configuration Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "criteria": {
+      "items": {
+        "$ref": "#/$defs/ExperimentCriterionContract"
+      },
+      "maxItems": 10,
+      "title": "Criteria",
+      "type": "array"
+    },
+    "experiment_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "manifest_version": {
+      "minimum": 1,
+      "title": "Manifest Version",
+      "type": "integer"
+    },
+    "max_generations": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Max Generations",
+      "type": "integer"
+    },
+    "max_inferences": {
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Max Inferences",
+      "type": "integer"
+    },
+    "max_spend_usd": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Max Spend Usd"
+    },
+    "minimum_subjects": {
+      "default": 20,
+      "maximum": 500,
+      "minimum": 20,
+      "title": "Minimum Subjects",
+      "type": "integer"
+    },
+    "paired_calibration_subjects": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Paired Calibration Subjects",
+      "type": "integer"
+    },
+    "paired_held_out_subjects": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Paired Held Out Subjects",
+      "type": "integer"
+    },
+    "reason": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "planned",
+        "running",
+        "insufficient_evidence",
+        "rejected",
+        "awaiting_human_approval",
+        "promoted",
+        "rolled_back",
+        "stopped"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "benchmark_id",
+    "manifest_version",
+    "champion_configuration_id",
+    "challenger_configuration_id",
+    "max_generations",
+    "max_inferences",
+    "max_spend_usd",
+    "state",
+    "reason",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "ExperimentSummaryContract",
+  "type": "object"
+}
