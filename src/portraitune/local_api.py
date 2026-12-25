@@ -439,7 +439,10 @@ def _handler(api: LocalApi):
             self.send_header("Content-Length", str(len(content)))
             self.end_headers()
             if content:
-                self.wfile.write(content)
+                try:
+                    self.wfile.write(content)
+                except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                    return
 
         def log_message(self, format, *args):
             return
