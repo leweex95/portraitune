@@ -6,6 +6,7 @@ Core photo optimization, evaluation and experimentation engine.
 
 Read AGENTS.md before making changes.
 See docs/ARCHITECTURE.md for repository boundaries.
+See docs/EVALUATION.md for M3 evidence acceptance criteria and limitations.
 
 Python 3.12+ and uv are required.
 

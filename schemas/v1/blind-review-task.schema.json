@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "left_image_url": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Left Image Url",
+      "type": "string"
+    },
+    "pair_id": {
+      "maxLength": 100,
+      "minLength": 32,
+      "title": "Pair Id",
+      "type": "string"
+    },
+    "right_image_url": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Right Image Url",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "pair_id",
+    "left_image_url",
+    "right_image_url",
+    "expires_at"
+  ],
+  "title": "BlindReviewTaskContract",
+  "type": "object"
+}

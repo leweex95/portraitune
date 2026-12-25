@@ -167,6 +167,11 @@
     "CandidateProvenanceContract": {
       "additionalProperties": false,
       "properties": {
+        "cached_execution": {
+          "default": false,
+          "title": "Cached Execution",
+          "type": "boolean"
+        },
         "cost_status": {
           "enum": [
             "measured",
@@ -202,6 +207,24 @@
           "minLength": 1,
           "title": "Finished At",
           "type": "string"
+        },
+        "generation_execution_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Execution Id"
+        },
+        "independent_replicate": {
+          "default": false,
+          "title": "Independent Replicate",
+          "type": "boolean"
         },
         "input_artifact_ids": {
           "items": {
@@ -253,6 +276,18 @@
           "default": "1.0",
           "title": "Schema Version",
           "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
         },
         "served_model": {
           "anyOf": [
@@ -473,6 +508,47 @@
           "title": "Artifact Ids",
           "type": "array"
         },
+        "benchmark_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Benchmark Id"
+        },
+        "benchmark_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Benchmark Version"
+        },
+        "configuration_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Configuration Id"
+        },
         "evaluator_model": {
           "maxLength": 200,
           "minLength": 1,
@@ -486,6 +562,25 @@
           ],
           "title": "Evaluator Provider",
           "type": "string"
+        },
+        "experiment_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Experiment Id"
+        },
+        "independent_generations": {
+          "default": false,
+          "title": "Independent Generations",
+          "type": "boolean"
         },
         "model": {
           "maxLength": 200,

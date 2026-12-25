@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authenticity": {
+      "enum": [
+        "authentic",
+        "misleading",
+        "uncertain"
+      ],
+      "title": "Authenticity",
+      "type": "string"
+    },
+    "benchmark_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Benchmark Id",
+      "type": "string"
+    },
+    "candidate_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "identity_preservation": {
+      "enum": [
+        "preserved",
+        "not_preserved",
+        "uncertain"
+      ],
+      "title": "Identity Preservation",
+      "type": "string"
+    },
+    "instruction_adherence": {
+      "enum": [
+        "pass",
+        "fail",
+        "uncertain"
+      ],
+      "title": "Instruction Adherence",
+      "type": "string"
+    },
+    "judgment_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Judgment Id",
+      "type": "string"
+    },
+    "manifest_version": {
+      "minimum": 1,
+      "title": "Manifest Version",
+      "type": "integer"
+    },
+    "reference_provenance_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Reference Provenance Sha256",
+      "type": "string"
+    },
+    "reviewed_at": {
+      "format": "date-time",
+      "title": "Reviewed At",
+      "type": "string"
+    },
+    "reviewer_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Reviewer Id",
+      "type": "string"
+    },
+    "sample_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "const": "human",
+      "default": "human",
+      "title": "Source",
+      "type": "string"
+    },
+    "subject_group_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Subject Group Id",
+      "type": "string"
+    },
+    "visual_artifact_present": {
+      "title": "Visual Artifact Present",
+      "type": "boolean"
+    },
+    "visual_quality": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Visual Quality",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "candidate_id",
+    "reviewer_id",
+    "identity_preservation",
+    "authenticity",
+    "visual_quality",
+    "visual_artifact_present",
+    "instruction_adherence",
+    "judgment_id",
+    "benchmark_id",
+    "manifest_version",
+    "sample_id",
+    "subject_group_id",
+    "reference_provenance_sha256",
+    "reviewed_at"
+  ],
+  "title": "HumanEvaluationJudgmentContract",
+  "type": "object"
+}

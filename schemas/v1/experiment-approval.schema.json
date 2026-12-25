@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approved_by": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Approved By",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approved_by"
+  ],
+  "title": "ExperimentApprovalRequest",
+  "type": "object"
+}

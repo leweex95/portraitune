@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cost_usd": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost Usd"
+    },
+    "evidence_status": {
+      "enum": [
+        "measured",
+        "estimated",
+        "provisional",
+        "unavailable"
+      ],
+      "title": "Evidence Status",
+      "type": "string"
+    },
+    "executions": {
+      "minimum": 0,
+      "title": "Executions",
+      "type": "integer"
+    },
+    "failures": {
+      "minimum": 0,
+      "title": "Failures",
+      "type": "integer"
+    },
+    "input_tokens": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input Tokens"
+    },
+    "latency_ms_mean": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latency Ms Mean"
+    },
+    "output_tokens": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Tokens"
+    },
+    "provider": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "reliability": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reliability"
+    },
+    "requested_model": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Requested Model",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "served_models": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Served Models",
+      "type": "array"
+    }
+  },
+  "required": [
+    "provider",
+    "requested_model",
+    "executions",
+    "failures",
+    "evidence_status"
+  ],
+  "title": "ProviderModelSummaryContract",
+  "type": "object"
+}

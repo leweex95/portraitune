@@ -126,6 +126,101 @@ CREATE TABLE IF NOT EXISTS portfolio_items (
   PRIMARY KEY(run_id, position),
   UNIQUE(run_id, artifact_id)
 );
+CREATE TABLE IF NOT EXISTS benchmark_manifests (
+  benchmark_id TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK(version >= 1),
+  content_sha256 TEXT NOT NULL,
+  manifest_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(benchmark_id, version)
+);
+CREATE TABLE IF NOT EXISTS evaluation_generations (
+  generation_id TEXT PRIMARY KEY,
+  benchmark_id TEXT NOT NULL,
+  manifest_version INTEGER NOT NULL,
+  sample_id TEXT NOT NULL,
+  subject_group_id TEXT NOT NULL,
+  configuration_id TEXT NOT NULL,
+  candidate_id TEXT REFERENCES optimization_candidates(candidate_id),
+  output_artifact_id TEXT REFERENCES artifacts(artifact_id),
+  execution_id TEXT,
+  replicate_index INTEGER NOT NULL CHECK(replicate_index BETWEEN 1 AND 1000),
+  independent_replicate INTEGER NOT NULL CHECK(independent_replicate IN (0,1)),
+  cached_execution INTEGER NOT NULL CHECK(cached_execution IN (0,1)),
+  observation_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(benchmark_id, manifest_version)
+    REFERENCES benchmark_manifests(benchmark_id, version),
+  UNIQUE(benchmark_id, manifest_version, sample_id, configuration_id, replicate_index),
+  UNIQUE(benchmark_id, manifest_version, candidate_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS evaluation_execution_once
+  ON evaluation_generations(execution_id) WHERE execution_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS evaluation_judgments (
+  judgment_id TEXT PRIMARY KEY,
+  generation_id TEXT NOT NULL REFERENCES evaluation_generations(generation_id),
+  reviewer_id TEXT NOT NULL,
+  judgment_json TEXT NOT NULL,
+  reviewed_at TEXT NOT NULL,
+  UNIQUE(generation_id, reviewer_id)
+);
+CREATE TABLE IF NOT EXISTS blind_review_pairs (
+  pair_id TEXT PRIMARY KEY,
+  generation_id TEXT NOT NULL REFERENCES evaluation_generations(generation_id),
+  left_artifact_id TEXT NOT NULL REFERENCES artifacts(artifact_id),
+  right_artifact_id TEXT NOT NULL REFERENCES artifacts(artifact_id),
+  candidate_on_left INTEGER NOT NULL CHECK(candidate_on_left IN (0,1)),
+  reviewer_id TEXT NOT NULL DEFAULT '',
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS blind_preference_judgments (
+  pair_id TEXT NOT NULL REFERENCES blind_review_pairs(pair_id),
+  generation_id TEXT NOT NULL REFERENCES evaluation_generations(generation_id),
+  reviewer_id TEXT NOT NULL,
+  winner TEXT NOT NULL CHECK(winner IN ('left','right','tie','uncertain')),
+  judgment_json TEXT NOT NULL,
+  reviewed_at TEXT NOT NULL,
+  PRIMARY KEY(pair_id, reviewer_id),
+  UNIQUE(generation_id, reviewer_id)
+);
+CREATE TABLE IF NOT EXISTS evaluation_experiments (
+  experiment_id TEXT PRIMARY KEY,
+  benchmark_id TEXT NOT NULL,
+  manifest_version INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  experiment_json TEXT NOT NULL,
+  approved_by TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY(benchmark_id, manifest_version)
+    REFERENCES benchmark_manifests(benchmark_id, version)
+);
+CREATE TABLE IF NOT EXISTS evaluation_experiment_runs (
+  experiment_id TEXT NOT NULL REFERENCES evaluation_experiments(experiment_id),
+  run_id TEXT NOT NULL UNIQUE REFERENCES optimization_runs(run_id),
+  generations_reserved INTEGER NOT NULL CHECK(generations_reserved >= 0),
+  inferences_reserved INTEGER NOT NULL CHECK(inferences_reserved >= 0),
+  spend_reserved_usd TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(experiment_id, run_id)
+);
+CREATE TABLE IF NOT EXISTS promotion_history (
+  event_id TEXT PRIMARY KEY,
+  experiment_id TEXT NOT NULL REFERENCES evaluation_experiments(experiment_id),
+  action TEXT NOT NULL CHECK(action IN ('promote','rollback')),
+  configuration_id TEXT NOT NULL,
+  previous_configuration_id TEXT,
+  approved_by TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS evaluation_runtime_state (
+  singleton_id INTEGER PRIMARY KEY CHECK(singleton_id = 1),
+  active_configuration_id TEXT
+);
+INSERT OR IGNORE INTO evaluation_runtime_state(singleton_id, active_configuration_id)
+  VALUES (1, NULL);
 """
 
 
@@ -167,6 +262,13 @@ class Database:
             }
             if column not in columns:
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {declaration}")
+        blind_pair_columns = {
+            row["name"] for row in connection.execute("PRAGMA table_info(blind_review_pairs)")
+        }
+        if "reviewer_id" not in blind_pair_columns:
+            connection.execute(
+                "ALTER TABLE blind_review_pairs ADD COLUMN reviewer_id TEXT NOT NULL DEFAULT ''"
+            )
         provenance_columns = {
             row["name"] for row in connection.execute("PRAGMA table_info(provenance)")
         }

@@ -31,6 +31,7 @@ from .engine import (
     ExecutionRequest,
     PaidInferenceBlocked,
 )
+from .evaluation import EvaluationService
 from .images import inspect_image
 from .identity import IdentityEvidence, IdentityEvidenceStatus, LocalFaceEmbedder
 from .optimization_store import OptimizationStore
@@ -54,6 +55,9 @@ class InferenceResult:
     cost_usd: Decimal | None
     cost_status: Literal["measured", "estimated", "unavailable", "not_applicable"]
     prompt_id: str | None = None
+    independent: bool = False
+    cache_hit: bool = False
+    seed: int | None = None
 
 
 class InferenceGateway(Protocol):
@@ -66,6 +70,7 @@ class InferenceGateway(Protocol):
 
     def edit(
         self, prompt: str, artifact_id: str, provider: str, model: str,
+        *, independent: bool = False,
     ) -> InferenceResult: ...
 
 
@@ -92,14 +97,17 @@ class EngineInferenceGateway:
 
     def edit(
         self, prompt: str, artifact_id: str, provider: str, model: str,
+        *, independent: bool = False,
     ) -> InferenceResult:
         return self._execute(
-            "edit", provider, model, artifact_id, prompt, "P03", [artifact_id]
+            "edit", provider, model, artifact_id, prompt, "P03", [artifact_id],
+            independent=independent,
         )
 
     def _execute(
         self, operation: str, provider: str, model: str, artifact_id: str,
         prompt: str, prompt_id: str, references: list[str],
+        *, independent: bool = False,
     ) -> InferenceResult:
         settings = self.engine.settings
         request = ExecutionRequest(
@@ -109,6 +117,7 @@ class EngineInferenceGateway:
             artifact_ids=[artifact_id],
             prompt=prompt,
             prompt_version=PROMPTS[prompt_id].versioned_id,
+            independent=independent,
             max_inferences=settings.max_inferences,
             max_generations=settings.max_generations,
             max_cost_usd=settings.max_spend_usd,
@@ -147,6 +156,8 @@ class EngineInferenceGateway:
                 provenance.get("cost_status", "unavailable") if provenance else "unavailable",
             ),
             prompt_id=prompt_id,
+            independent=bool(self.engine.store.get(execution_id)["independent"]),
+            cache_hit=bool(task["cache_hit"]),
         )
 
 
@@ -155,9 +166,15 @@ class OptimizationBudgetError(ValueError):
 
 
 class _Budget:
-    def __init__(self, settings: Settings, fixture: bool):
+    def __init__(
+        self, settings: Settings, fixture: bool,
+        limits: tuple[int, int, Decimal] | None = None,
+    ):
         self.settings = settings
         self.fixture = fixture
+        self.max_generations = limits[0] if limits else settings.max_generations
+        self.max_inferences = limits[1] if limits else settings.max_inferences
+        self.max_spend_usd = limits[2] if limits else settings.max_spend_usd
         self.inferences = 0
         self.generations = 0
         self.spent_usd = Decimal("0")
@@ -165,23 +182,23 @@ class _Budget:
     def preflight(self, photo_count: int, variants: int) -> None:
         max_generations = photo_count * variants
         max_inferences = 6 + max_generations
-        if max_generations > self.settings.max_generations:
+        if max_generations > self.max_generations:
             raise OptimizationBudgetError("configured generation budget is too small")
-        if max_inferences > self.settings.max_inferences:
+        if max_inferences > self.max_inferences:
             raise OptimizationBudgetError("configured inference budget is too small")
         reserve = self.settings.request_cost_reserve_usd
-        if not self.fixture and reserve * max_inferences > self.settings.max_spend_usd:
+        if not self.fixture and reserve * max_inferences > self.max_spend_usd:
             raise OptimizationBudgetError("configured cost budget is too small")
 
     def take(self, generation: bool = False) -> None:
-        if self.inferences + 1 > self.settings.max_inferences:
+        if self.inferences + 1 > self.max_inferences:
             raise OptimizationBudgetError("per-run inference limit reached")
-        if generation and self.generations + 1 > self.settings.max_generations:
+        if generation and self.generations + 1 > self.max_generations:
             raise OptimizationBudgetError("per-run generation limit reached")
         if (
             not self.fixture
             and self.spent_usd + self.settings.request_cost_reserve_usd
-            > self.settings.max_spend_usd
+            > self.max_spend_usd
         ):
             raise OptimizationBudgetError("per-run cost limit reached")
         self.inferences += 1
@@ -192,7 +209,7 @@ class _Budget:
             return
         actual = result.cost_usd or Decimal("0")
         self.spent_usd += max(self.settings.request_cost_reserve_usd, actual)
-        if self.spent_usd > self.settings.max_spend_usd:
+        if self.spent_usd > self.max_spend_usd:
             raise OptimizationBudgetError("aggregate pipeline cost limit reached")
 
 
@@ -229,6 +246,7 @@ class OptimizationService:
         self.engine = engine
         self.settings = engine.settings
         self.store = OptimizationStore(engine.database)
+        self.evaluation = EvaluationService(engine)
         self.identity = identity or LocalFaceEmbedder(
             engine.root, self.settings.identity_threshold
         )
@@ -236,18 +254,31 @@ class OptimizationService:
 
     def create_run(self, request: OptimizationRequestContract) -> str:
         self._validate_inputs(request)
+        self.evaluation.validate_optimization_request(request)
         run_id = self.store.create_run(request)
+        if request.experiment_id:
+            try:
+                self.evaluation.reserve_experiment_run(
+                    request.experiment_id, run_id, request
+                )
+            except ValueError:
+                self.store.set_state(
+                    run_id, "failed", "Experiment budget would be exceeded",
+                    "budget_exceeded",
+                )
+                raise
         self.store.set_portfolio(run_id, self._original_portfolio(request.artifact_ids))
         return run_id
 
     def run(self, run_id: str, request: OptimizationRequestContract) -> dict:
+        budget_limits = self.evaluation.experiment_run_budget(run_id)
         try:
-            _Budget(self.settings, self.gateway.fixture).preflight(
+            _Budget(self.settings, self.gateway.fixture, budget_limits).preflight(
                 len(request.artifact_ids), request.variants_per_photo
             )
         except OptimizationBudgetError as exc:
             return self._fail(run_id, "budget_exceeded", str(exc))
-        budget = _Budget(self.settings, self.gateway.fixture)
+        budget = _Budget(self.settings, self.gateway.fixture, budget_limits)
         drafts: list[_Draft] = []
         executions: list[InferenceResult] = []
         try:
@@ -280,27 +311,34 @@ class OptimizationService:
                 }
             })
             self.store.set_state(run_id, "planning", "Building conservative enhancement plans")
-            plan_result = self._analyze(
-                budget, "P02",
-                {"assessments": [
-                    {
-                        **assessments[label].model_dump(mode="json"),
-                        "photo_id": label,
-                    }
-                    for label in sheet.labels
-                ]},
-                sheet, request.artifact_ids, request.provider, request.model,
-            )
-            executions.append(plan_result)
-            plans = _map_batch(
-                parse_prompt_response("P02", _text(plan_result)), "plans", sheet.labels
-            )
-            plan_by_source = {
-                sheet.labels[label]: item.model_copy(
-                    update={"photo_id": sheet.labels[label]}
+            if request.benchmark_id:
+                benchmark_plans = self.evaluation.benchmark_plans(request)
+                plan_by_source = {
+                    source_id: EnhancementPlanItem.model_validate(value)
+                    for source_id, value in benchmark_plans.items()
+                }
+            else:
+                plan_result = self._analyze(
+                    budget, "P02",
+                    {"assessments": [
+                        {
+                            **assessments[label].model_dump(mode="json"),
+                            "photo_id": label,
+                        }
+                        for label in sheet.labels
+                    ]},
+                    sheet, request.artifact_ids, request.provider, request.model,
                 )
-                for label, item in plans.items()
-            }
+                executions.append(plan_result)
+                plans = _map_batch(
+                    parse_prompt_response("P02", _text(plan_result)), "plans", sheet.labels
+                )
+                plan_by_source = {
+                    sheet.labels[label]: item.model_copy(
+                        update={"photo_id": sheet.labels[label]}
+                    )
+                    for label, item in plans.items()
+                }
             retention_reasons, needs_review, has_rejected_original = (
                 _original_retention_reasons(
                     assessment_by_source, plan_by_source,
@@ -383,6 +421,25 @@ class OptimizationService:
                     run_id, "internal_error",
                     "Optimization stopped safely; original photographs were retained",
                 )
+        result = self.store.get_run(run_id)
+        if request.benchmark_id and result["candidates"]:
+            try:
+                self.evaluation.record_candidates(
+                    request, result["candidates"], fixture_mode=self.gateway.fixture
+                )
+                self.store.update_report(run_id, {
+                    "benchmark_evidence_status": "recorded",
+                    "benchmark_manifest": (
+                        f"{request.benchmark_id}@{request.benchmark_version}"
+                    ),
+                })
+            except (ValueError, OSError):
+                self.store.update_report(run_id, {
+                    "benchmark_evidence_status": "incomplete",
+                    "benchmark_evidence_error": (
+                        "Generation provenance did not match the benchmark manifest."
+                    ),
+                })
         return self.store.get_run(run_id)
 
     def _validate_inputs(self, request: OptimizationRequestContract) -> None:
@@ -448,10 +505,16 @@ class OptimizationService:
                     budget.take(generation=True)
                     edit_prompt = render_prompt(
                         "P03", instructions=plan.instructions or "",
-                        scope=plan.generation_scope or "lighting", variant=variant,
+                        scope=plan.generation_scope or "lighting",
+                        variant=(
+                            "benchmark-replicate"
+                            if request.independent_generations
+                            else variant
+                        ),
                     )
                     generation = self.gateway.edit(
-                        edit_prompt, source.artifact_id, request.provider, request.model
+                        edit_prompt, source.artifact_id, request.provider, request.model,
+                        independent=request.independent_generations,
                     )
                     budget.record(generation)
                     executions.append(generation)
@@ -770,7 +833,11 @@ class OptimizationService:
         params = {
             "method": draft.method,
             "plan": draft.plan.model_dump(mode="json"),
-            "variant": draft.variant,
+            "variant": (
+                "benchmark-replicate"
+                if draft.generation_provenance and draft.generation_provenance.independent
+                else draft.variant
+            ),
             "local_identity": local.status.value if local else "unavailable",
             "local_similarity": local.similarity if local else None,
             "threshold": local.threshold if local else self.settings.identity_threshold,
@@ -793,6 +860,16 @@ class OptimizationService:
             requested_model=generation.requested_model if generation else "portraitune-deterministic-v1",
             served_model=generation.served_model if generation else None,
             execution_ids=[item.execution_id for item in executions],
+            generation_execution_id=(
+                generation.execution_id if generation else None
+            ),
+            independent_replicate=(
+                generation.independent if generation and draft.method == "generative" else False
+            ),
+            cached_execution=(
+                generation.cache_hit if generation and draft.method == "generative" else False
+            ),
+            seed=generation.seed if generation else None,
             parameters_sha256=digest,
             started_at=draft.created_at or _now(),
             finished_at=_now(),

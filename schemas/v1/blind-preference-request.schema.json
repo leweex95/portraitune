@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "reviewer_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Reviewer Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "winner": {
+      "enum": [
+        "left",
+        "right",
+        "tie",
+        "uncertain"
+      ],
+      "title": "Winner",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reviewer_id",
+    "winner"
+  ],
+  "title": "BlindPreferenceRequest",
+  "type": "object"
+}

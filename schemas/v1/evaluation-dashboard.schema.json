@@ -1,0 +1,1020 @@
+{
+  "$defs": {
+    "CalibrationSummaryContract": {
+      "additionalProperties": false,
+      "properties": {
+        "calibration_drift_subjects": {
+          "minimum": 0,
+          "title": "Calibration Drift Subjects",
+          "type": "integer"
+        },
+        "calibration_preserved_subjects": {
+          "minimum": 0,
+          "title": "Calibration Preserved Subjects",
+          "type": "integer"
+        },
+        "calibration_subjects": {
+          "minimum": 0,
+          "title": "Calibration Subjects",
+          "type": "integer"
+        },
+        "held_out_balanced_accuracy": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held Out Balanced Accuracy"
+        },
+        "held_out_balanced_accuracy_interval_high": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held Out Balanced Accuracy Interval High"
+        },
+        "held_out_balanced_accuracy_interval_low": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held Out Balanced Accuracy Interval Low"
+        },
+        "held_out_false_acceptance_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held Out False Acceptance Rate"
+        },
+        "held_out_false_rejection_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Held Out False Rejection Rate"
+        },
+        "held_out_subjects": {
+          "minimum": 0,
+          "title": "Held Out Subjects",
+          "type": "integer"
+        },
+        "limitation": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Limitation",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "empirical",
+            "blocked",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold"
+        }
+      },
+      "required": [
+        "status",
+        "calibration_subjects",
+        "calibration_preserved_subjects",
+        "calibration_drift_subjects",
+        "held_out_subjects",
+        "limitation"
+      ],
+      "title": "CalibrationSummaryContract",
+      "type": "object"
+    },
+    "EvaluationCoverageContract": {
+      "additionalProperties": false,
+      "properties": {
+        "cached_executions": {
+          "minimum": 0,
+          "title": "Cached Executions",
+          "type": "integer"
+        },
+        "calibration_subjects": {
+          "minimum": 0,
+          "title": "Calibration Subjects",
+          "type": "integer"
+        },
+        "development_subjects": {
+          "minimum": 0,
+          "title": "Development Subjects",
+          "type": "integer"
+        },
+        "evidence_sufficiency": {
+          "enum": [
+            "sufficient",
+            "insufficient",
+            "unavailable"
+          ],
+          "title": "Evidence Sufficiency",
+          "type": "string"
+        },
+        "fixture_generations": {
+          "minimum": 0,
+          "title": "Fixture Generations",
+          "type": "integer"
+        },
+        "held_out_subjects": {
+          "minimum": 0,
+          "title": "Held Out Subjects",
+          "type": "integer"
+        },
+        "independent_generations": {
+          "minimum": 0,
+          "title": "Independent Generations",
+          "type": "integer"
+        },
+        "manifests": {
+          "minimum": 0,
+          "title": "Manifests",
+          "type": "integer"
+        },
+        "missing_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Missing Evidence",
+          "type": "array"
+        },
+        "reviewed_subjects": {
+          "minimum": 0,
+          "title": "Reviewed Subjects",
+          "type": "integer"
+        },
+        "samples": {
+          "minimum": 0,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "manifests",
+        "samples",
+        "development_subjects",
+        "calibration_subjects",
+        "held_out_subjects",
+        "independent_generations",
+        "cached_executions",
+        "fixture_generations",
+        "reviewed_subjects",
+        "evidence_sufficiency"
+      ],
+      "title": "EvaluationCoverageContract",
+      "type": "object"
+    },
+    "ExecutionHistoryContract": {
+      "additionalProperties": false,
+      "properties": {
+        "completed_count": {
+          "minimum": 0,
+          "title": "Completed Count",
+          "type": "integer"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "execution_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "analyze",
+            "edit"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "provider": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "requested_model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Requested Model",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "failed",
+            "interrupted"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "task_count": {
+          "minimum": 0,
+          "title": "Task Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "execution_id",
+        "status",
+        "operation",
+        "provider",
+        "requested_model",
+        "created_at",
+        "task_count",
+        "completed_count"
+      ],
+      "title": "ExecutionHistoryContract",
+      "type": "object"
+    },
+    "ExperimentCriterionContract": {
+      "additionalProperties": false,
+      "properties": {
+        "challenger_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Challenger Value"
+        },
+        "champion_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Champion Value"
+        },
+        "definition": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "difference": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Difference"
+        },
+        "interval_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval High"
+        },
+        "interval_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval Low"
+        },
+        "name": {
+          "enum": [
+            "identity_preservation",
+            "authenticity",
+            "visual_quality",
+            "instruction_adherence",
+            "provider_reliability",
+            "cost_per_accepted_image"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "insufficient_evidence"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "definition"
+      ],
+      "title": "ExperimentCriterionContract",
+      "type": "object"
+    },
+    "ExperimentSummaryContract": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_by": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approved By"
+        },
+        "benchmark_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Benchmark Id",
+          "type": "string"
+        },
+        "challenger_configuration_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Challenger Configuration Id",
+          "type": "string"
+        },
+        "champion_configuration_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Champion Configuration Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/ExperimentCriterionContract"
+          },
+          "maxItems": 10,
+          "title": "Criteria",
+          "type": "array"
+        },
+        "experiment_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "manifest_version": {
+          "minimum": 1,
+          "title": "Manifest Version",
+          "type": "integer"
+        },
+        "max_generations": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Generations",
+          "type": "integer"
+        },
+        "max_inferences": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Max Inferences",
+          "type": "integer"
+        },
+        "max_spend_usd": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Max Spend Usd"
+        },
+        "minimum_subjects": {
+          "default": 20,
+          "maximum": 500,
+          "minimum": 20,
+          "title": "Minimum Subjects",
+          "type": "integer"
+        },
+        "paired_calibration_subjects": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Paired Calibration Subjects",
+          "type": "integer"
+        },
+        "paired_held_out_subjects": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Paired Held Out Subjects",
+          "type": "integer"
+        },
+        "reason": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "running",
+            "insufficient_evidence",
+            "rejected",
+            "awaiting_human_approval",
+            "promoted",
+            "rolled_back",
+            "stopped"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "benchmark_id",
+        "manifest_version",
+        "champion_configuration_id",
+        "challenger_configuration_id",
+        "max_generations",
+        "max_inferences",
+        "max_spend_usd",
+        "state",
+        "reason",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "ExperimentSummaryContract",
+      "type": "object"
+    },
+    "MetricResultContract": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence_level": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.95,
+          "title": "Confidence Level"
+        },
+        "definition": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "denominator": {
+          "minimum": 0,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "interval_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval High"
+        },
+        "interval_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval Low"
+        },
+        "limitation": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limitation"
+        },
+        "name": {
+          "enum": [
+            "facial_embedding_similarity",
+            "human_identity_preservation",
+            "identity_rejection_rate",
+            "visual_artifact_rate",
+            "instruction_adherence",
+            "blind_enhancement_preference_rate",
+            "output_quality_variance",
+            "accepted_generation_rate",
+            "inter_evaluator_agreement",
+            "false_acceptance_rate",
+            "false_rejection_rate",
+            "cost_per_accepted_image",
+            "execution_latency",
+            "provider_reliability",
+            "observed_model_drift"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numerator"
+        },
+        "observations": {
+          "minimum": 0,
+          "title": "Observations",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "statistical_unit": {
+          "enum": [
+            "subject_group",
+            "generation",
+            "accepted_image"
+          ],
+          "title": "Statistical Unit",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "provisional",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "subjects": {
+          "minimum": 0,
+          "title": "Subjects",
+          "type": "integer"
+        },
+        "unit": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "status",
+        "unit",
+        "denominator",
+        "observations",
+        "subjects",
+        "statistical_unit",
+        "definition"
+      ],
+      "title": "MetricResultContract",
+      "type": "object"
+    },
+    "PromotionEventContract": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "promote",
+            "rollback"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "approved_by": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Approved By",
+          "type": "string"
+        },
+        "configuration_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Configuration Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "event_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "experiment_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "previous_configuration_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Configuration Id"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "experiment_id",
+        "action",
+        "configuration_id",
+        "approved_by",
+        "created_at"
+      ],
+      "title": "PromotionEventContract",
+      "type": "object"
+    },
+    "ProviderModelSummaryContract": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "evidence_status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "provisional",
+            "unavailable"
+          ],
+          "title": "Evidence Status",
+          "type": "string"
+        },
+        "executions": {
+          "minimum": 0,
+          "title": "Executions",
+          "type": "integer"
+        },
+        "failures": {
+          "minimum": 0,
+          "title": "Failures",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "latency_ms_mean": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Ms Mean"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "provider": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "reliability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reliability"
+        },
+        "requested_model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Requested Model",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "served_models": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Served Models",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider",
+        "requested_model",
+        "executions",
+        "failures",
+        "evidence_status"
+      ],
+      "title": "ProviderModelSummaryContract",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "active_configuration_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Configuration Id"
+    },
+    "calibration": {
+      "$ref": "#/$defs/CalibrationSummaryContract"
+    },
+    "coverage": {
+      "$ref": "#/$defs/EvaluationCoverageContract"
+    },
+    "executions": {
+      "items": {
+        "$ref": "#/$defs/ExecutionHistoryContract"
+      },
+      "maxItems": 100,
+      "title": "Executions",
+      "type": "array"
+    },
+    "experiments": {
+      "items": {
+        "$ref": "#/$defs/ExperimentSummaryContract"
+      },
+      "maxItems": 100,
+      "title": "Experiments",
+      "type": "array"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/MetricResultContract"
+      },
+      "maxItems": 15,
+      "minItems": 15,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "promotion_history": {
+      "items": {
+        "$ref": "#/$defs/PromotionEventContract"
+      },
+      "maxItems": 100,
+      "title": "Promotion History",
+      "type": "array"
+    },
+    "providers": {
+      "items": {
+        "$ref": "#/$defs/ProviderModelSummaryContract"
+      },
+      "maxItems": 100,
+      "title": "Providers",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "coverage",
+    "calibration",
+    "metrics",
+    "providers",
+    "executions",
+    "experiments",
+    "promotion_history"
+  ],
+  "title": "EvaluationDashboardContract",
+  "type": "object"
+}

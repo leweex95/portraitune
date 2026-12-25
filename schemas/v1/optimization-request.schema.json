@@ -11,6 +11,47 @@
       "title": "Artifact Ids",
       "type": "array"
     },
+    "benchmark_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Benchmark Id"
+    },
+    "benchmark_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Benchmark Version"
+    },
+    "configuration_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Configuration Id"
+    },
     "evaluator_model": {
       "maxLength": 200,
       "minLength": 1,
@@ -24,6 +65,25 @@
       ],
       "title": "Evaluator Provider",
       "type": "string"
+    },
+    "experiment_id": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Experiment Id"
+    },
+    "independent_generations": {
+      "default": false,
+      "title": "Independent Generations",
+      "type": "boolean"
     },
     "model": {
       "maxLength": 200,

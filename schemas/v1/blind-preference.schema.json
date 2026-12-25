@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "benchmark_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Benchmark Id",
+      "type": "string"
+    },
+    "manifest_version": {
+      "minimum": 1,
+      "title": "Manifest Version",
+      "type": "integer"
+    },
+    "pair_id": {
+      "maxLength": 100,
+      "minLength": 32,
+      "title": "Pair Id",
+      "type": "string"
+    },
+    "presentation": {
+      "const": "randomized",
+      "default": "randomized",
+      "title": "Presentation",
+      "type": "string"
+    },
+    "reviewed_at": {
+      "format": "date-time",
+      "title": "Reviewed At",
+      "type": "string"
+    },
+    "reviewer_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Reviewer Id",
+      "type": "string"
+    },
+    "sample_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "const": "human",
+      "default": "human",
+      "title": "Source",
+      "type": "string"
+    },
+    "subject_group_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Subject Group Id",
+      "type": "string"
+    },
+    "winner": {
+      "enum": [
+        "left",
+        "right",
+        "tie",
+        "uncertain"
+      ],
+      "title": "Winner",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reviewer_id",
+    "winner",
+    "pair_id",
+    "benchmark_id",
+    "manifest_version",
+    "sample_id",
+    "subject_group_id",
+    "reviewed_at"
+  ],
+  "title": "BlindPreferenceContract",
+  "type": "object"
+}

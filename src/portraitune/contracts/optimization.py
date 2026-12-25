@@ -149,11 +149,27 @@ class OptimizationRequestContract(ContractModel):
     evaluator_provider: Literal["openai", "gemini"]
     evaluator_model: str = Field(min_length=1, max_length=200)
     variants_per_photo: int = Field(default=1, ge=1, le=3)
+    benchmark_id: str | None = Field(default=None, min_length=1, max_length=100)
+    benchmark_version: int | None = Field(default=None, ge=1)
+    configuration_id: str | None = Field(default=None, min_length=1, max_length=100)
+    experiment_id: str | None = Field(default=None, min_length=1, max_length=100)
+    independent_generations: bool = False
 
     @model_validator(mode="after")
     def evaluator_is_independent(self):
         if (self.provider, self.model) == (self.evaluator_provider, self.evaluator_model):
             raise ValueError("evaluation must use a distinct provider/model identity")
+        benchmark_values = (
+            self.benchmark_id, self.benchmark_version, self.configuration_id
+        )
+        if any(value is not None for value in benchmark_values) and any(
+            value is None for value in benchmark_values
+        ):
+            raise ValueError("benchmark id, version, and configuration must be supplied together")
+        if self.experiment_id and not self.benchmark_id:
+            raise ValueError("experiments require a benchmark manifest")
+        if self.benchmark_id and not self.independent_generations:
+            raise ValueError("benchmark generations must bypass cached executions")
         return self
 
 
@@ -180,6 +196,10 @@ class CandidateProvenanceContract(ContractModel):
     requested_model: str = Field(min_length=1)
     served_model: str | None = None
     execution_ids: list[str] = Field(default_factory=list, max_length=20)
+    generation_execution_id: str | None = Field(default=None, max_length=100)
+    independent_replicate: bool = False
+    cached_execution: bool = False
+    seed: int | None = None
     parameters_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     started_at: str = Field(min_length=1)
     finished_at: str = Field(min_length=1)

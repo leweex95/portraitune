@@ -23,14 +23,30 @@ from .contracts.optimization import (
     PortfolioItemContract,
     PortfolioUpdateRequest,
 )
+from .contracts.evaluation import (
+    BlindPairCreateRequest,
+    BlindPreferenceRequest,
+    BenchmarkManifestCreateRequest,
+    BenchmarkManifestReceiptContract,
+    CalibrationRequestContract,
+    ExperimentApprovalRequest,
+    ExperimentCreateRequest,
+    EvaluationReviewStatusRequest,
+    HumanEvaluationJudgmentRequest,
+)
 from .engine import ExecutionEngine
+from .evaluation import EvaluationService
+from .evaluation_store import EvidenceConflict
 from .images import MAX_IMAGE_BYTES, inspect_image
 from .optimization import OptimizationService
 from .optimization_store import OptimizationBusy, OptimizationStore
 
 
 _API_PREFIX = "/api/v1"
-_ORIGINS = {"http://127.0.0.1:4173", "http://localhost:4173"}
+_ORIGINS = {
+    "http://127.0.0.1:4173", "http://localhost:4173",
+    "http://127.0.0.1:4174", "http://localhost:4174",
+}
 _IMAGE_PATH = re.compile(r"^[0-9a-f-]{36}$")
 
 
@@ -45,6 +61,7 @@ class LocalApi:
         self.engine = engine
         self.service = service or OptimizationService(engine)
         self.store = OptimizationStore(engine.database)
+        self.evaluation = EvaluationService(engine)
         self.async_optimizations = async_optimizations
         self._workers = ThreadPoolExecutor(max_workers=1, thread_name_prefix="portraitune")
         self._lock = threading.Lock()
@@ -78,6 +95,8 @@ class LocalApi:
             return self._response(400, {"code": "invalid_request", "message": "Request does not match the v1 contract"}, cors)
         except OptimizationBusy:
             return self._response(409, {"code": "optimization_busy", "message": "Another optimization is active"}, cors)
+        except EvidenceConflict as exc:
+            return self._response(409, {"code": "evidence_conflict", "message": str(exc)[:400]}, cors)
         except FileNotFoundError:
             return self._response(404, {"code": "not_found", "message": "Requested local resource was not found"}, cors)
         except ValueError as exc:
@@ -96,6 +115,74 @@ class LocalApi:
             return self._contract(path.rsplit("/", 1)[-1])
         if path == _API_PREFIX + "/photos" and method == "GET":
             return self._photos()
+        if path == _API_PREFIX + "/evaluation/dashboard" and method == "GET":
+            return _json_response(
+                200, self.evaluation.dashboard().model_dump(mode="json")
+            )
+        if path == _API_PREFIX + "/evaluation/manifests" and method == "GET":
+            return _json_response(200, {
+                "schema_version": "1.0",
+                "manifests": [
+                    BenchmarkManifestReceiptContract(
+                        benchmark_id=item.benchmark_id,
+                        version=item.version,
+                        created_at=item.created_at,
+                        content_sha256=item.content_sha256,
+                        sample_count=len(item.samples),
+                        configuration_ids=[
+                            config.configuration_id for config in item.configurations
+                        ],
+                    ).model_dump(mode="json")
+                    for item in self.evaluation.store.manifests()
+                ],
+            })
+        if path == _API_PREFIX + "/evaluation/manifests" and method == "POST":
+            request = BenchmarkManifestCreateRequest.model_validate_json(body)
+            manifest = self.evaluation.create_manifest(request)
+            receipt = BenchmarkManifestReceiptContract(
+                benchmark_id=manifest.benchmark_id,
+                version=manifest.version,
+                created_at=manifest.created_at,
+                content_sha256=manifest.content_sha256,
+                sample_count=len(manifest.samples),
+                configuration_ids=[
+                    config.configuration_id for config in manifest.configurations
+                ],
+            )
+            return _json_response(201, receipt.model_dump(mode="json"))
+        if path == _API_PREFIX + "/evaluation/calibration" and method == "POST":
+            request = CalibrationRequestContract.model_validate_json(body)
+            return _json_response(
+                200, self.evaluation.calibrate(request).model_dump(mode="json")
+            )
+        if path == _API_PREFIX + "/evaluation/judgments" and method == "POST":
+            request = HumanEvaluationJudgmentRequest.model_validate_json(body)
+            judgment = self.evaluation.add_human_judgment(request)
+            return _json_response(201, judgment.model_dump(mode="json"))
+        if path == _API_PREFIX + "/evaluation/review-status" and method == "POST":
+            request = EvaluationReviewStatusRequest.model_validate_json(body)
+            status = self.evaluation.review_status(request)
+            return _json_response(200, status.model_dump(mode="json"))
+        if path == _API_PREFIX + "/evaluation/blind-pairs" and method == "POST":
+            request = BlindPairCreateRequest.model_validate_json(body)
+            task = self.evaluation.create_blind_review_task(request)
+            return _json_response(201, task.model_dump(mode="json"))
+        if path.startswith(_API_PREFIX + "/evaluation/blind-pairs/"):
+            return self._blind_pair_route(method, path, body)
+        if path == _API_PREFIX + "/evaluation/experiments" and method == "GET":
+            return _json_response(200, {
+                "schema_version": "1.0",
+                "experiments": [
+                    item.model_dump(mode="json")
+                    for item in self.evaluation.store.experiments()
+                ],
+            })
+        if path == _API_PREFIX + "/evaluation/experiments" and method == "POST":
+            request = ExperimentCreateRequest.model_validate_json(body)
+            experiment = self.evaluation.create_experiment(request)
+            return _json_response(201, experiment.model_dump(mode="json"))
+        if path.startswith(_API_PREFIX + "/evaluation/experiments/"):
+            return self._experiment_route(method, path, body)
         if path == _API_PREFIX + "/photos" and method == "POST":
             return self._ingest(headers, body)
         if path.startswith(_API_PREFIX + "/photos/") and method == "GET":
@@ -120,6 +207,42 @@ class LocalApi:
             return self._review_candidate(path, body)
         if path.startswith(_API_PREFIX + "/optimizations/") and path.endswith("/portfolio") and method == "PUT":
             return self._update_portfolio(path, body)
+        raise FileNotFoundError
+
+    def _blind_pair_route(
+        self, method: str, path: str, body: bytes
+    ) -> tuple[int, str, bytes]:
+        parts = path.split("/")
+        if (
+            len(parts) == 8 and parts[6] == "images" and method == "GET"
+        ):
+            media_type, data = self.evaluation.blind_review_image(parts[5], parts[7])
+            return 200, media_type, data
+        if len(parts) == 7 and parts[6] == "judgment" and method == "POST":
+            request = BlindPreferenceRequest.model_validate_json(body)
+            result = self.evaluation.add_blind_preference(parts[5], request)
+            return _json_response(201, result.model_dump(mode="json"))
+        raise FileNotFoundError
+
+    def _experiment_route(
+        self, method: str, path: str, body: bytes
+    ) -> tuple[int, str, bytes]:
+        parts = path.split("/")
+        if len(parts) != 7:
+            raise FileNotFoundError
+        experiment_id = unquote(parts[5])
+        action = parts[6]
+        if method == "POST" and action == "evaluate":
+            result = self.evaluation.evaluate_experiment(experiment_id)
+            return _json_response(200, result.model_dump(mode="json"))
+        if method == "POST" and action == "promote":
+            request = ExperimentApprovalRequest.model_validate_json(body)
+            result = self.evaluation.promote(experiment_id, request)
+            return _json_response(200, result.model_dump(mode="json"))
+        if method == "POST" and action == "rollback":
+            request = ExperimentApprovalRequest.model_validate_json(body)
+            result = self.evaluation.rollback(experiment_id, request)
+            return _json_response(200, result.model_dump(mode="json"))
         raise FileNotFoundError
 
     def _contract(self, name: str) -> tuple[int, str, bytes]:
