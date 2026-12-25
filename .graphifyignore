@@ -1,0 +1,43 @@
+# Private inputs, prompts, credentials, and runtime outputs
+.env
+.env.*
+credentials/
+secrets/
+prompts/
+private-prompts/
+private-data/
+data/
+artifacts/
+outputs/
+runs/
+logs/
+debug/
+tmp/
+temp/
+graphify-out/
+
+# Private media and credential-bearing files
+*.pem
+*.key
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.gif
+*.tiff
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-wal
+*.db-shm
+*.prompt
+*.prompt.*
+
+# Generated or vendored content
+.git/
+.venv/
+__pycache__/
+node_modules/

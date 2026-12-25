@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "execution_id": "exec-fixture",
+  "status": "completed",
+  "operation": "analyze",
+  "provider": "openai",
+  "requested_model": "exact-requested-model",
+  "created_at": "2026-01-01T00:00:00Z",
+  "started_at": "2026-01-01T00:00:01Z",
+  "finished_at": "2026-01-01T00:00:02Z",
+  "task_count": 1,
+  "completed_task_count": 1,
+  "independent": false
+}

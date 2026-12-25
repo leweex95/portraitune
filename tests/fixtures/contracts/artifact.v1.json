@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "artifact-fixture",
+  "kind": "original",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "media_type": "image/jpeg",
+  "byte_length": 100,
+  "created_at": "2026-01-01T00:00:00Z"
+}

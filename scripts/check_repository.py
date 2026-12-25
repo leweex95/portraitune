@@ -2,19 +2,28 @@
 
 import argparse
 import ast
+import re
 import subprocess
 from pathlib import Path
+
+try:
+    from .check_architecture import check_source_architecture
+except ImportError:
+    from check_architecture import check_source_architecture
 
 REQUIRED = {
     "AGENTS.md": 100,
     "README.md": 100,
     "docs/ARCHITECTURE.md": 150,
+    ".gitignore": 150,
+    ".graphifyignore": 100,
 }
 
 FORBIDDEN_DIRS = {
     "debug", "logs", "outputs", "runs", "artifacts",
     "tmp", "temp", "private-data", "node_modules",
     "__pycache__", ".venn", ".venv", "reports", "dumps",
+    "credentials", "secrets", "prompts", "private-prompts",
 }
 
 FORBIDDEN_SUFFIXES = {
@@ -34,12 +43,31 @@ DEPENDENCY_FILES = {
 }
 
 DATA_DIRECTORIES = {
-    "fixtures", "schemas", "contracts", "prompts", "config",
+    "fixtures", "schemas", "contracts", "config",
 }
 
 SOURCE_DIRECTORIES = {
     "src", "tests", "scripts", "portraitune",
 }
+
+REQUIRED_IGNORE_PATTERNS = {
+    name: {
+        ".env", ".env.*", "credentials/", "secrets/", "prompts/",
+        "private-prompts/", "private-data/", "artifacts/", "outputs/",
+        "runs/", "logs/", "debug/", "tmp/", "temp/", "graphify-out/",
+        "*.pem", "*.key", "*.jpg", "*.jpeg", "*.png", "*.webp",
+        "*.heic", "*.gif", "*.tiff", "*.sqlite", "*.sqlite3", "*.db",
+        "*.sqlite-*", "*.sqlite3-*", "*.db-wal", "*.db-shm",
+        "*.prompt", "*.prompt.*",
+    }
+    for name in (".gitignore", ".graphifyignore")
+}
+
+SENSITIVE_FILENAME = re.compile(
+    r"(^|[._-])(credential|credentials|secret|secrets|api[_-]?key|token)"
+    r"([._-]|$)",
+    re.IGNORECASE,
+)
 
 
 def git(root, *args):
@@ -78,15 +106,9 @@ def inspect_repository(root):
             errors.append(f"Invalid tracked file: {name}")
             continue
 
-        if (
-            parts & FORBIDDEN_DIRS
-            or suffix in FORBIDDEN_SUFFIXES
-            or (
-                path.name.startswith(".env")
-                and path.name != ".env.example"
-            )
-        ):
-            errors.append(f"Prohibited artifact: {name}")
+        prohibited = _prohibited_artifact(path, parts, suffix)
+        if prohibited:
+            errors.append(f"{prohibited}: {name}")
             continue
 
         if (
@@ -110,16 +132,11 @@ def inspect_repository(root):
             continue
 
         count = len(content.splitlines())
-        is_prompt = "prompts" in parts
-
         if name in REQUIRED and count > REQUIRED[name]:
             errors.append(f"{name}: exceeds {REQUIRED[name]} lines")
 
-        if suffix == ".md" and not is_prompt:
+        if suffix == ".md":
             docs += count
-
-        if is_prompt and count > 100:
-            warnings.append(f"Long prompt: {name} ({count} lines)")
 
         if suffix in SOURCE_SUFFIXES and count > 400:
             warnings.append(f"Long source: {name} ({count} lines)")
@@ -139,10 +156,49 @@ def inspect_repository(root):
                             f"Long function: {name}:{node.name} ({length})"
                         )
 
+    errors.extend(_check_structural_governance(root, files, tracked))
+
     if docs > 500:
-        errors.append(f"Documentation budget exceeded: {docs}/500")
+        errors.append(f"Documentation budget exceeded: {docs}/500 lines")
 
     return errors, warnings, docs
+
+
+def _prohibited_artifact(path, parts, suffix):
+    if SENSITIVE_FILENAME.search(path.name):
+        return "Prohibited sensitive filename"
+    if parts & FORBIDDEN_DIRS:
+        return "Prohibited artifact"
+    if suffix in FORBIDDEN_SUFFIXES:
+        return "Prohibited artifact"
+    if path.name.startswith(".env") and path.name != ".env.example":
+        return "Prohibited artifact"
+    if path.name.lower().endswith((".prompt", ".prompt.md", ".prompt.txt")):
+        return "Prohibited prompt file"
+    return None
+
+
+def _check_structural_governance(root, files, tracked):
+    return (
+        check_source_architecture(root, set(files))
+        + check_ignore_patterns(root, tracked)
+    )
+
+
+def check_ignore_patterns(root, tracked):
+    errors = []
+    for filename, required_patterns in REQUIRED_IGNORE_PATTERNS.items():
+        if filename not in tracked:
+            continue
+        path = root / filename
+        patterns = {
+            line.strip()
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        for pattern in sorted(required_patterns - patterns):
+            errors.append(f"{filename}: missing privacy exclusion {pattern}")
+    return errors
 
 
 def category(path):

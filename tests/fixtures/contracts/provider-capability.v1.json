@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "provider": "gemini",
+  "capability": "image_editing",
+  "status": "documented",
+  "evidence_url": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "model_scope": null
+}

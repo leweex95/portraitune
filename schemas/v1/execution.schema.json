@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "ExecutionStatus": {
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "interrupted"
+      ],
+      "title": "ExecutionStatus",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "completed_task_count": {
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Completed Task Count",
+      "type": "integer"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "execution_id": {
+      "minLength": 1,
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "finished_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished At"
+    },
+    "independent": {
+      "default": false,
+      "title": "Independent",
+      "type": "boolean"
+    },
+    "operation": {
+      "enum": [
+        "analyze",
+        "edit"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "provider": {
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "requested_model": {
+      "minLength": 1,
+      "title": "Requested Model",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "status": {
+      "$ref": "#/$defs/ExecutionStatus"
+    },
+    "task_count": {
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Task Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "execution_id",
+    "status",
+    "operation",
+    "provider",
+    "requested_model",
+    "created_at",
+    "task_count",
+    "completed_task_count"
+  ],
+  "title": "ExecutionContract",
+  "type": "object"
+}

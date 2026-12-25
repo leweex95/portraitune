@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "portraitune"
+version = "0.1.0"
+description = "Local-first photo optimization infrastructure"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.27,<1",
+  "opencv-python-headless>=4.10,<5",
+  "Pillow>=11,<13",
+  "pydantic>=2.10,<3",
+]
+
+[dependency-groups]
+dev = [
+  "pyright>=1.1.407,<2",
+  "pytest>=8.3,<10",
+  "ruff>=0.14,<1",
+]
+
+[project.scripts]
+portraitune = "portraitune.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/portraitune"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pyright]
+include = ["src/portraitune"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+
+[tool.uv]
+package = true

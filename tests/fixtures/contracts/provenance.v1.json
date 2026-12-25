@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "provenance_id": "prov-fixture",
+  "execution_id": "exec-fixture",
+  "artifact_id": "artifact-fixture",
+  "provider": "openai",
+  "requested_model": "requested-model",
+  "served_model": null,
+  "prompt_version": "prompt-v1",
+  "parameters_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "started_at": "2026-01-01T00:00:01Z",
+  "finished_at": "2026-01-01T00:00:02Z",
+  "latency_ms": {"schema_version": "1.0", "value": 500, "status": "measured", "unit": "ms"},
+  "input_tokens": {"schema_version": "1.0", "value": null, "status": "unavailable", "unit": "tokens"},
+  "output_tokens": {"schema_version": "1.0", "value": 20, "status": "measured", "unit": "tokens"},
+  "cost_usd": {"schema_version": "1.0", "value": null, "status": "unavailable", "unit": "USD"}
+}
